@@ -169,6 +169,7 @@ import threading
 from collections.abc import Callable
 from typing import cast
 
+from lerobot.cameras.orbbec import OrbbecCameraConfig
 from lerobot.cameras.opencv import OpenCVCameraConfig  # noqa: F401
 from lerobot.cameras.realsense import RealSenseCameraConfig  # noqa: F401
 from lerobot.cameras.zmq import ZMQCameraConfig  # noqa: F401
@@ -192,6 +193,7 @@ from lerobot.robots import (  # noqa: F401
     so_follower,
     unitree_g1 as unitree_g1_robot,
     yam_follower,
+    dual_piper_x_ee,
 )
 from lerobot.rollout import (
     InteractiveSession,
@@ -216,6 +218,7 @@ from lerobot.teleoperators import (  # noqa: F401
     rebot_102_leader,
     so_leader,
     unitree_g1,
+    dual_uma_ee,
 )
 from lerobot.utils import init_logging, register_third_party_plugins
 from lerobot.utils.process import ProcessSignalHandler

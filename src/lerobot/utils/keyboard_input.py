@@ -440,4 +440,47 @@ def init_keyboard_listener():
         # other keys (incl. up/down) are intentionally ignored
 
     listener = create_key_listener(on_key, controls_help="Right/Left/Esc, or n=next, r=re-record, q=quit")
+
+    # === 新增：后台监听 UMA 手柄外侧按键（通过 ZMQ 5555 端口）===
+    def _uma_zmq_listener() -> None:
+        try:
+            import json
+            import zmq
+
+            ctx = zmq.Context()
+            sub = ctx.socket(zmq.SUB)
+            sub.connect("tcp://127.0.0.1:5555")
+            sub.setsockopt_string(zmq.SUBSCRIBE, "")
+            sub.setsockopt(zmq.CONFLATE, 1)
+
+            last_left_seq = None
+            last_right_seq = None
+
+            while True:
+                if sub.poll(timeout=50):
+                    data = json.loads(sub.recv_string())
+                    left_seq = data.get("left_outside_seq")
+                    right_seq = data.get("right_outside_seq")
+                    if left_seq is None or right_seq is None:
+                        continue
+
+                    # 首次连接同步基线，防止历史按键误触发
+                    if last_left_seq is None:
+                        last_left_seq = left_seq
+                    if last_right_seq is None:
+                        last_right_seq = right_seq
+
+                    if left_seq != last_left_seq:
+                        last_left_seq = left_seq
+                        apply_recording_control("left", events)   # 左臂外侧键：取消并重录当前回合
+
+                    if right_seq != last_right_seq:
+                        last_right_seq = right_seq
+                        apply_recording_control("right", events)  # 右臂外侧键：保存并进入下一回合
+        except Exception as e:
+            logger.debug("UMA ZMQ listener stopped: %s", e)
+
+    threading.Thread(target=_uma_zmq_listener, daemon=True).start()
+    # ==========================================================
+    
     return listener, events
