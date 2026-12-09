@@ -55,7 +55,7 @@ from lerobot.processor import (
 from lerobot.robots import (  # noqa: F401
     RobotConfig,
     make_robot_from_config,
-    so_follower,
+    dual_piper_x_ee,
 )
 from lerobot.robots.robot import Robot
 from lerobot.robots.so_follower.robot_kinematic_processor import (
@@ -69,7 +69,7 @@ from lerobot.teleoperators import (
     gamepad,  # noqa: F401
     keyboard,  # noqa: F401
     make_teleoperator_from_config,
-    so_leader,  # noqa: F401
+    dual_uma_ee,
 )
 from lerobot.teleoperators.teleoperator import Teleoperator
 from lerobot.teleoperators.utils import TeleopEvents

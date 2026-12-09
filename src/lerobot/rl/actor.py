@@ -89,6 +89,8 @@ from lerobot.policies import make_policy, make_pre_post_processors
 from lerobot.processor import TransitionKey, policy_output_to_transition, transition_to_policy_action
 from lerobot.robots import so_follower  # noqa: F401
 from lerobot.teleoperators import gamepad, so_leader  # noqa: F401
+from lerobot.robots import dual_piper_x_ee  # noqa: F401
+from lerobot.teleoperators import dual_uma_ee  # noqa: F401
 from lerobot.teleoperators.utils import TeleopEvents
 from lerobot.utils.device_utils import get_safe_torch_device
 from lerobot.utils.process import ProcessSignalHandler, ensure_multiprocessing_start_method

@@ -86,6 +86,8 @@ from lerobot.datasets import LeRobotDataset, make_dataset
 from lerobot.optim import load_optimizer_state
 from lerobot.policies import make_policy, make_pre_post_processors
 from lerobot.robots import so_follower  # noqa: F401
+from lerobot.robots import dual_piper_x_ee  # noqa: F401
+from lerobot.teleoperators import dual_uma_ee  # noqa: F401
 from lerobot.teleoperators import gamepad, so_leader  # noqa: F401
 from lerobot.teleoperators.utils import TeleopEvents
 from lerobot.transport.utils import (
