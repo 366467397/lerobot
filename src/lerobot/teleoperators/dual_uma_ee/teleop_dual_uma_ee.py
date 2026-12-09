@@ -1,6 +1,7 @@
 from dataclasses import dataclass  # 导入dataclass用于定义配置类
 import json  # 用于JSON解析
-import threading  # 用于后台接收线程
+import threading
+import time  # 用于后台接收线程
 import zmq  # 导入ZeroMQ
 
 from lerobot.teleoperators.config import TeleoperatorConfig  # 导入遥操配置基类
@@ -58,6 +59,19 @@ class DualUmaEE(Teleoperator):  # 实现LeRobot标准Teleoperator子类
 
         self._stop_evt.clear()  # 清除停止标志
         threading.Thread(target=self._rx_loop, daemon=True).start()  # 启动后台接收线程
+        
+        # 等待收到桥接节点首帧数据，避免录到全0绝对位姿
+        deadline = time.monotonic() + 3.0
+        while time.monotonic() < deadline:
+            with self._lock:
+                if self._latest is not None:
+                    break
+            time.sleep(0.02)
+        else:
+            raise TimeoutError(
+                f"3秒内未从 {self.config.zmq_state_addr} 收到数据，请确认 uma_lerobot_zmq_bridge.py 已启动"
+            )
+
         self._connected = True  # 标记为已连接
 
     def _rx_loop(self):  # 后台线程：持续更新最新UMA数据
@@ -72,7 +86,7 @@ class DualUmaEE(Teleoperator):  # 实现LeRobot标准Teleoperator子类
             st = self._latest  # 获取最新数据快照
         if st is None:  # 尚未收到数据时返回全0增量，保证机械臂静止
             return {k: 0.0 for k in ACTION_KEYS}  # 返回零动作字典
-        return {k: float(v) for k, v in zip(ACTION_KEYS, st["uma_delta"], strict=True)}  # 组装14维增量动作字典
+        return {k: float(v) for k, v in zip(ACTION_KEYS, st["uma_abs"], strict=True)}  # 组装14维增量动作字典
 
     def get_teleop_events(self) -> dict[TeleopEvents, bool]:  # 返回HIL-SERL人工介入与回合控制事件
         with self._lock:  # 加锁读取

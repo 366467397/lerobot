@@ -71,6 +71,7 @@ from lerobot.robots import (  # noqa: F401
     so_follower,
     unitree_g1,
     yam_follower,
+    dual_piper_x_ee
 )
 from lerobot.robots.utils import check_control_rate, episode_ended
 from lerobot.utils.constants import ACTION

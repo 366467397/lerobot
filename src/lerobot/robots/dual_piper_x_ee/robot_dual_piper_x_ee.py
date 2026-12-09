@@ -2,6 +2,7 @@ from dataclasses import dataclass, field  # 导入dataclass用于定义LeRobot�
 import json  # 用于JSON编解码
 import threading  # 用于后台线程异步接收ZMQ状态
 import time  # 用于复位等待
+import numpy as np
 import zmq  # 导入ZeroMQ
 
 from lerobot.cameras import CameraConfig, make_cameras_from_configs  # 导入LeRobot相机配置与工厂函数
@@ -9,12 +10,12 @@ from lerobot.robots.config import RobotConfig  # 导入LeRobot机器人配置基
 from lerobot.robots.robot import Robot  # 导入LeRobot机器人抽象基类
 
 STATE_KEYS = [  # 定义14维观测状态的键名（与数据集特征对齐）
-    "left_ee.x", "left_ee.y", "left_ee.z", "left_ee.rx", "left_ee.ry", "left_ee.rz", "left_gripper.pos",  # 左臂末端位姿+夹爪
-    "right_ee.x", "right_ee.y", "right_ee.z", "right_ee.rx", "right_ee.ry", "right_ee.rz", "right_gripper.pos",  # 右臂末端位姿+夹爪
+    "left_ee_x.pos", "left_ee_y.pos", "left_ee_z.pos", "left_ee_rx.pos", "left_ee_ry.pos", "left_ee_rz.pos", "left_gripper.pos",  # 左臂末端位姿+夹爪
+    "right_ee_x.pos", "right_ee_y.pos", "right_ee_z.pos", "right_ee_rx.pos", "right_ee_ry.pos", "right_ee_rz.pos", "right_gripper.pos",  # 右臂末端位姿+夹爪
 ]
 ACTION_KEYS = [  # 定义14维动作空间的键名（相对增量+夹爪）
-    "left_ee.dx", "left_ee.dy", "left_ee.dz", "left_ee.drx", "left_ee.dry", "left_ee.drz", "left_gripper.pos",  # 左臂末端增量+夹爪
-    "right_ee.dx", "right_ee.dy", "right_ee.dz", "right_ee.drx", "right_ee.dry", "right_ee.drz", "right_gripper.pos",  # 右臂末端增量+夹爪
+    "left_ee_dx.pos", "left_ee_dy.pos", "left_ee_dz.pos", "left_ee_drx.pos", "left_ee_dry.pos", "left_ee_drz.pos", "left_gripper.pos",  # 左臂末端增量+夹爪
+    "right_ee_dx.pos", "right_ee_dy.pos", "right_ee_dz.pos", "right_ee_drx.pos", "right_ee_dry.pos", "right_ee_drz.pos", "right_gripper.pos",  # 右臂末端增量+夹爪
 ]
 
 
@@ -27,6 +28,8 @@ class DualPiperXEEConfig(RobotConfig):  # 定义双臂Piper X末端控制配置�
     max_delta_rot: float = 0.10  # LeRobot侧二次安全限幅：单步最大旋转0.1rad
     cameras: dict[str, CameraConfig] = field(default_factory=dict)  # 挂载的本地USB/RGB-D相机配置字典
     execute_actions: bool = False #默认False：遥操与录制时只读不执行；推理时设为True
+    depth_min_mm: float = 500.0   # 相机到机械臂最高运动/盒子顶面的最小距离
+    depth_max_mm: float = 1200.0   # 相机到桌面底板的距离
 
 
 class DualPiperXEE(Robot):  # 实现LeRobot标准Robot子类
@@ -42,12 +45,40 @@ class DualPiperXEE(Robot):  # 实现LeRobot标准Robot子类
         self._latest_state = None  # 缓存最新收到的ZMQ状态字典
         self._stop_evt = threading.Event()  # 线程停止事件标志
 
+    def _depth_to_rgb_uint8(self, depth_mm: np.ndarray) -> np.ndarray:
+            """将 (H, W, 1) 或 (H, W) 的 uint16 毫米深度图截断归一化并复制为 (H, W, 3) uint8"""
+            if depth_mm.ndim == 3:
+                depth_2d = depth_mm[..., 0]
+            else:
+                depth_2d = depth_mm
+
+            d_float = depth_2d.astype(np.float32)
+            d_min = self.config.depth_min_mm
+            d_max = self.config.depth_max_mm
+
+            # 1. 将传感器盲区/飞点（0值）视为最远背景（桌面深度），避免产生黑色噪点干扰
+            invalid_mask = d_float <= 0.0
+            d_float[invalid_mask] = d_max
+
+            # 2. 截断到有效工作高度区间 [depth_min_mm, depth_max_mm]
+            d_clipped = np.clip(d_float, d_min, d_max)
+
+            # 3. 线性归一化到 [0, 255]（物体越高/离相机越近，数值越小/越暗；或用 1.0 - norm 让高处更亮）
+            norm = (d_clipped - d_min) / max(d_max - d_min, 1e-6)
+            gray_u8 = (norm * 255.0).astype(np.uint8)
+
+            # 4. 复制为 3 通道 (H, W, 3)，直接适配 ACT 的 ResNet 3通道输入
+            return np.repeat(gray_u8[..., np.newaxis], 3, axis=-1)
+
     @property  # 属性装饰器
     def observation_features(self) -> dict:  # 声明观测空间结构（LeRobot录数据/建网络必需）
-        feats = {k: float for k in STATE_KEYS}  # 14维本体状态均为float标量
-        for name, cam_cfg in self.config.cameras.items():  # 遍历所有配置的相机
-            feats[name] = (cam_cfg.height, cam_cfg.width, 3)  # 注册图像特征形状(H, W, 3)
-        return feats  # 返回完整观测特征字典
+        feats = {k: float for k in STATE_KEYS}
+        for name, cam_cfg in self.config.cameras.items():
+            feats[name] = (cam_cfg.height, cam_cfg.width, 3)
+            # 若该相机开启了 use_depth，注册一个同分辨率的 3 通道深度虚拟视角
+            if getattr(cam_cfg, "use_depth", False):
+                feats[f"{name}_depth"] = (cam_cfg.height, cam_cfg.width, 3)
+        return feats
 
     @property  # 属性装饰器
     def action_features(self) -> dict:  # 声明动作空间结构
@@ -111,10 +142,15 @@ class DualPiperXEE(Robot):  # 实现LeRobot标准Robot子类
         if st is None:  # 如果还没收到桥接节点的任何数据
             raise RuntimeError("尚未收到来自 UMA_Control ZMQ 桥接的状态数据")  # 抛出异常提醒检查桥接节点
 
-        obs = {k: float(v) for k, v in zip(STATE_KEYS, st["obs_ee"], strict=True)}  # 组装14维末端位姿字典
-        for name, cam in self.cameras.items():  # 遍历所有相机
-            obs[name] = cam.async_read()  # 异步读取最新一帧图像数组
-        return obs  # 返回观测字典
+        obs = {k: float(v) for k, v in zip(STATE_KEYS, st["obs_ee"], strict=True)}
+        for name, cam in self.cameras.items():
+            # 1. 读取 RGB 帧
+            obs[name] = cam.async_read()
+            # 2. 如果相机开启了深度流，读取对齐后的深度帧并转为 (H, W, 3) uint8
+            if getattr(cam, "use_depth", False):
+                raw_depth = cam.read_latest_depth(max_age_ms=500)
+                obs[f"{name}_depth"] = self._depth_to_rgb_uint8(raw_depth)
+        return obs
 
     def send_action(self, action: dict) -> dict:  # 下发动作指令并返回实际限幅后的动作
         vec = []  # 存放待发送的14维浮点列表
