@@ -71,6 +71,7 @@ from lerobot.teleoperators import (
     make_teleoperator_from_config,
     dual_uma_ee,
 )
+from lerobot.robots.dual_piper_x_ee.robot_dual_piper_x_ee import ACTION_KEYS, STATE_KEYS
 from lerobot.teleoperators.teleoperator import Teleoperator
 from lerobot.teleoperators.utils import TeleopEvents
 from lerobot.utils.constants import ACTION, DONE, OBS_IMAGES, OBS_STATE, REWARD
@@ -125,11 +126,9 @@ class RobotEnv(gym.Env):
 
     def __init__(
         self,
-        robot,
+        robot: Robot,
         use_gripper: bool = False,
         display_cameras: bool = False,
-        reset_pose: list[float] | None = None,
-        reset_time_s: float = 5.0,
     ) -> None:
         """Initialize robot environment with configuration options.
 
@@ -149,123 +148,53 @@ class RobotEnv(gym.Env):
         if not self.robot.is_connected:
             self.robot.connect()
 
-        # Episode tracking.
-        self.current_step = 0
-        self.episode_data = None
-
-        self._joint_names = [f"{key}.pos" for key in self.robot.bus.motors]
-        self._image_keys = self.robot.cameras.keys()
-
-        self.reset_pose = reset_pose
-        self.reset_time_s = reset_time_s
-
-        self.use_gripper = use_gripper
-
-        self._joint_names = list(self.robot.bus.motors.keys())
-        self._raw_joint_positions = None
+        self._image_keys = [
+            k for k, v in self.robot.observation_features.items() if isinstance(v, tuple)
+        ]
 
         self._setup_spaces()
 
     def _get_observation(self) -> RobotObservation:
-        """Get current robot observation including joint positions and camera images."""
         obs_dict = self.robot.get_observation()
-        raw_joint_joint_position = {f"{name}.pos": obs_dict[f"{name}.pos"] for name in self._joint_names}
-        joint_positions = np.array([raw_joint_joint_position[f"{name}.pos"] for name in self._joint_names])
-
-        images = {key: obs_dict[key] for key in self._image_keys}
-
-        return {"agent_pos": joint_positions, "pixels": images, **raw_joint_joint_position}
+        agent_pos = np.array([obs_dict[k] for k in STATE_KEYS], dtype=np.float32)
+        images = {k: obs_dict[k] for k in self._image_keys}
+        return {"agent_pos": agent_pos, "pixels": images}
 
     def _setup_spaces(self) -> None:
         """Configure observation and action spaces based on robot capabilities."""
-        current_observation = self._get_observation()
-
-        observation_spaces = {}
-
-        # Define observation spaces for images and other states.
-        if current_observation is not None and "pixels" in current_observation:
-            prefix = OBS_IMAGES
-            observation_spaces = {
-                f"{prefix}.{key}": gym.spaces.Box(
-                    low=0, high=255, shape=current_observation["pixels"][key].shape, dtype=np.uint8
-                )
-                for key in current_observation["pixels"]
-            }
-
-        if current_observation is not None:
-            agent_pos = current_observation["agent_pos"]
-            observation_spaces[OBS_STATE] = gym.spaces.Box(
-                low=0,
-                high=10,
-                shape=agent_pos.shape,
-                dtype=np.float32,
+        curr_obs = self._get_observation()
+        obs_spaces = {
+            f"{OBS_IMAGES}.{k}": gym.spaces.Box(
+                low=0, high=255, shape=img.shape, dtype=np.uint8
             )
-
-        self.observation_space = gym.spaces.Dict(observation_spaces)
-
-        # Define the action space for joint positions along with setting an intervention flag.
-        action_dim = 3
-        bounds = {}
-        bounds["min"] = -np.ones(action_dim)
-        bounds["max"] = np.ones(action_dim)
-
-        if self.use_gripper:
-            action_dim += 1
-            bounds["min"] = np.concatenate([bounds["min"], [0]])
-            bounds["max"] = np.concatenate([bounds["max"], [2]])
-
-        self.action_space = gym.spaces.Box(
-            low=bounds["min"],
-            high=bounds["max"],
-            shape=(action_dim,),
-            dtype=np.float32,
+            for k, img in curr_obs["pixels"].items()
+        }
+        obs_spaces[OBS_STATE] = gym.spaces.Box(
+            low=-np.inf, high=np.inf, shape=(len(STATE_KEYS),), dtype=np.float32
         )
+        self.observation_space = gym.spaces.Dict(obs_spaces)
+
+        # 14维动作空间：前6维左臂增量+第7维左夹爪，后6维右臂增量+第14维右夹爪
+        low = np.array([-0.02]*3 + [-0.1]*3 + [0.0] + [-0.02]*3 + [-0.1]*3 + [0.0], dtype=np.float32)
+        high = np.array([0.02]*3 + [0.1]*3 + [0.07] + [0.02]*3 + [0.1]*3 + [0.07], dtype=np.float32)
+        self.action_space = gym.spaces.Box(low=low, high=high, dtype=np.float32)
 
     def reset(
         self, *, seed: int | None = None, options: dict[str, Any] | None = None
     ) -> tuple[RobotObservation, dict[str, Any]]:
-        """Reset environment to initial state.
-
-        Args:
-            seed: Random seed for reproducibility.
-            options: Additional reset options.
-
-        Returns:
-            Tuple of (observation, info) dictionaries.
-        """
-        # Reset the robot
-        # self.robot.reset()
-        start_time = time.perf_counter()
-        if self.reset_pose is not None:
-            log_say("Reset the environment.", play_sounds=True)
-            reset_follower_position(self.robot, np.array(self.reset_pose))
-            log_say("Reset the environment done.", play_sounds=True)
-
-        precise_sleep(max(self.reset_time_s - (time.perf_counter() - start_time), 0.0))
-
         super().reset(seed=seed, options=options)
-
-        # Reset episode tracking variables.
-        self.current_step = 0
-        self.episode_data = None
-        obs = self._get_observation()
-        self._raw_joint_positions = {f"{key}.pos": obs[f"{key}.pos"] for key in self._joint_names}
-        return obs, {TeleopEvents.IS_INTERVENTION: False}
+        self.robot.reset_to_home()  # 通过 ZMQ 触发底层 2 秒平滑回零
+        return self._get_observation(), {TeleopEvents.IS_INTERVENTION: False}
 
     def step(self, action) -> tuple[RobotObservation, float, bool, bool, dict[str, Any]]:
         """Execute one environment step with given action."""
-        joint_targets_dict = {f"{key}.pos": action[i] for i, key in enumerate(self.robot.bus.motors.keys())}
-
-        self.robot.send_action(joint_targets_dict)
+        act_arr = action.detach().cpu().numpy() if isinstance(action, torch.Tensor) else action
+        action_dict = {k: float(v) for k, v in zip(ACTION_KEYS, act_arr, strict=True)}
+        self.robot.send_action(action_dict)
 
         obs = self._get_observation()
-
-        self._raw_joint_positions = {f"{key}.pos": obs[f"{key}.pos"] for key in self._joint_names}
-
         if self.display_cameras:
             self.render()
-
-        self.current_step += 1
 
         reward = 0.0
         terminated = False
@@ -282,23 +211,15 @@ class RobotEnv(gym.Env):
     def render(self) -> None:
         """Display robot camera feeds."""
         import cv2
-
-        current_observation = self._get_observation()
-        if current_observation is not None:
-            image_keys = [key for key in current_observation if "image" in key]
-
-            for key in image_keys:
-                cv2.imshow(key, cv2.cvtColor(current_observation[key].numpy(), cv2.COLOR_RGB2BGR))
-                cv2.waitKey(1)
+        obs = self._get_observation()
+        for k, img in obs["pixels"].items():
+            cv2.imshow(k, cv2.cvtColor(img, cv2.COLOR_RGB2BGR))
+        cv2.waitKey(1)
 
     def close(self) -> None:
         """Close environment and disconnect robot."""
         if self.robot.is_connected:
             self.robot.disconnect()
-
-    def get_raw_joint_positions(self) -> dict[str, float]:
-        """Get raw joint positions."""
-        return self._raw_joint_positions
 
 
 def make_robot_env(cfg: HILSerlRobotEnvConfig) -> tuple[gym.Env, Any]:
@@ -311,47 +232,17 @@ def make_robot_env(cfg: HILSerlRobotEnvConfig) -> tuple[gym.Env, Any]:
         Tuple of (gym environment, teleoperator device).
     """
     # Check if this is a GymHIL simulation environment
-    if cfg.name == "gym_hil":
-        assert cfg.robot is None and cfg.teleop is None, "GymHIL environment does not support robot or teleop"
-        require_package("gym-hil", extra="hilserl", import_name="gym_hil")
-        import gym_hil  # noqa: F401
-
-        # Extract gripper settings with defaults
-        use_gripper = cfg.processor.gripper.use_gripper if cfg.processor.gripper is not None else True
-        gripper_penalty = cfg.processor.gripper.gripper_penalty if cfg.processor.gripper is not None else 0.0
-
-        env = gym.make(
-            f"gym_hil/{cfg.task}",
-            image_obs=True,
-            render_mode="human",
-            use_gripper=use_gripper,
-            gripper_penalty=gripper_penalty,
-        )
-
-        return env, None
-
-    # Real robot environment
-    assert cfg.robot is not None, "Robot config must be provided for real robot environment"
-    assert cfg.teleop is not None, "Teleop config must be provided for real robot environment"
-
+    assert cfg.robot is not None and cfg.teleop is not None
+    # 确保 RL 阶段机器人执行下发动作
+    cfg.robot.execute_actions = True
     robot = make_robot_from_config(cfg.robot)
     teleop_device = make_teleoperator_from_config(cfg.teleop)
     teleop_device.connect()
 
-    # Create base environment with safe defaults
-    use_gripper = cfg.processor.gripper.use_gripper if cfg.processor.gripper is not None else True
     display_cameras = (
         cfg.processor.observation.display_cameras if cfg.processor.observation is not None else False
     )
-    reset_pose = cfg.processor.reset.fixed_reset_joint_positions if cfg.processor.reset is not None else None
-
-    env = RobotEnv(
-        robot=robot,
-        use_gripper=use_gripper,
-        display_cameras=display_cameras,
-        reset_pose=reset_pose,
-    )
-
+    env = RobotEnv(robot=robot, display_cameras=display_cameras)
     return env, teleop_device
 
 
@@ -375,68 +266,14 @@ def make_processors(
         cfg.processor.reset.terminate_on_success if cfg.processor.reset is not None else True
     )
 
-    if cfg.name == "gym_hil":
-        action_pipeline_steps = [
-            InterventionActionProcessorStep(terminate_on_success=terminate_on_success),
-            Torch2NumpyActionProcessorStep(),
-        ]
-
-        env_pipeline_steps = [
-            GymHILAdapterProcessorStep(),
-            Numpy2TorchActionProcessorStep(),
-            VanillaObservationProcessorStep(),
-        ]
-
-        # Add time limit processor if reset config exists
-        if cfg.processor.reset is not None:
-            env_pipeline_steps.append(
-                TimeLimitProcessorStep(max_episode_steps=int(cfg.processor.reset.control_time_s * cfg.fps))
-            )
-
-        env_pipeline_steps.extend(
-            [
-                AddBatchDimensionProcessorStep(),
-                DeviceProcessorStep(device=device),
-            ]
-        )
-
-        return DataProcessorPipeline(
-            steps=env_pipeline_steps, to_transition=identity_transition, to_output=identity_transition
-        ), DataProcessorPipeline(
-            steps=action_pipeline_steps, to_transition=identity_transition, to_output=identity_transition
-        )
-
-    # Full processor pipeline for real robot environment
-    # Get robot and motor information for kinematics
-    motor_names = list(env.robot.bus.motors.keys())
-
-    # Set up kinematics solver if inverse kinematics is configured
-    kinematics_solver = None
-    if cfg.processor.inverse_kinematics is not None:
-        kinematics_solver = RobotKinematics(
-            urdf_path=cfg.processor.inverse_kinematics.urdf_path,
-            target_frame_name=cfg.processor.inverse_kinematics.target_frame_name,
-            joint_names=motor_names,
-        )
-
     env_pipeline_steps = [VanillaObservationProcessorStep()]
 
-    if cfg.processor.observation is not None:
-        if cfg.processor.observation.add_joint_velocity_to_observation:
-            env_pipeline_steps.append(JointVelocityProcessorStep(dt=1.0 / cfg.fps))
-        if cfg.processor.observation.add_current_to_observation:
-            env_pipeline_steps.append(MotorCurrentProcessorStep(robot=env.robot))
-
-    add_ee_pose = (
-        cfg.processor.observation is not None and cfg.processor.observation.add_ee_pose_to_observation
-    )
-    if kinematics_solver is not None and add_ee_pose:
-        env_pipeline_steps.append(
-            ForwardKinematicsJointsToEEObservation(
-                kinematics=kinematics_solver,
-                motor_names=motor_names,
-            )
-        )
+    # 追加关节速度估算 追加电机电流读取
+    # if cfg.processor.observation is not None:
+    #     if cfg.processor.observation.add_joint_velocity_to_observation:
+    #         env_pipeline_steps.append(JointVelocityProcessorStep(dt=1.0 / cfg.fps))
+    #     if cfg.processor.observation.add_current_to_observation:
+    #         env_pipeline_steps.append(MotorCurrentProcessorStep(robot=env.robot))
 
     if cfg.processor.image_preprocessing is not None:
         env_pipeline_steps.append(
@@ -454,17 +291,17 @@ def make_processors(
 
     # Add gripper penalty processor if gripper config exists and enabled
     # Only add if max_gripper_pos is explicitly configured (required for normalization)
-    if (
-        cfg.processor.gripper is not None
-        and cfg.processor.gripper.use_gripper
-        and cfg.processor.max_gripper_pos is not None
-    ):
-        env_pipeline_steps.append(
-            GripperPenaltyProcessorStep(
-                penalty=cfg.processor.gripper.gripper_penalty,
-                max_gripper_pos=cfg.processor.max_gripper_pos,
-            )
-        )
+    # if (
+    #     cfg.processor.gripper is not None
+    #     and cfg.processor.gripper.use_gripper
+    #     and cfg.processor.max_gripper_pos is not None
+    # ):
+    #     env_pipeline_steps.append(
+    #         GripperPenaltyProcessorStep(
+    #             penalty=cfg.processor.gripper.gripper_penalty,
+    #             max_gripper_pos=cfg.processor.max_gripper_pos,
+    #         )
+    #     )
 
     if (
         cfg.processor.reward_classifier is not None
@@ -492,36 +329,6 @@ def make_processors(
             terminate_on_success=terminate_on_success,
         ),
     ]
-
-    # Replace InverseKinematicsProcessor with new kinematic processors
-    if cfg.processor.inverse_kinematics is not None and kinematics_solver is not None:
-        # Add EE bounds and safety processor
-        inverse_kinematics_steps = [
-            MapTensorToDeltaActionDictStep(
-                use_gripper=cfg.processor.gripper.use_gripper if cfg.processor.gripper is not None else False
-            ),
-            MapDeltaActionToRobotActionStep(),
-            EEReferenceAndDelta(
-                kinematics=kinematics_solver,
-                end_effector_step_sizes=cfg.processor.inverse_kinematics.end_effector_step_sizes,
-                motor_names=motor_names,
-                use_latched_reference=False,
-                use_ik_solution=True,
-            ),
-            EEBoundsAndSafety(
-                end_effector_bounds=cfg.processor.inverse_kinematics.end_effector_bounds,
-            ),
-            GripperVelocityToJoint(
-                clip_max=cfg.processor.max_gripper_pos,
-                speed_factor=1.0,
-                discrete_gripper=True,
-            ),
-            InverseKinematicsRLStep(
-                kinematics=kinematics_solver, motor_names=motor_names, initial_guess_current_joints=False
-            ),
-        ]
-        action_pipeline_steps.extend(inverse_kinematics_steps)
-        action_pipeline_steps.append(RobotActionToPolicyActionProcessorStep(motor_names=motor_names))
 
     return DataProcessorPipeline(
         steps=env_pipeline_steps, to_transition=identity_transition, to_output=identity_transition
