@@ -437,47 +437,37 @@ def control_loop(
     """
     dt = 1.0 / cfg.env.fps
 
-    print(f"Starting control loop at {cfg.env.fps} FPS")
-    print("Controls:")
-    print("- Use gamepad/teleop device for intervention")
-    print("- When not intervening, robot will stay still")
-    print("- Press Ctrl+C to exit")
+    logging.info(f"Starting control loop at {cfg.env.fps} FPS (mode={cfg.mode})")
 
     transition = reset_and_build_transition(env, env_processor, action_processor)
 
     # Determine if gripper is used
-    use_gripper = cfg.env.processor.gripper.use_gripper if cfg.env.processor.gripper is not None else True
+    # use_gripper = cfg.env.processor.gripper.use_gripper if cfg.env.processor.gripper is not None else True
 
     dataset = None
     if cfg.mode == "record":
-        if teleop_device:
-            action_features = teleop_device.action_features
-        else:
-            action_features = {
-                "dtype": "float32",
-                "shape": (4,),
-                "names": ["delta_x", "delta_y", "delta_z", "gripper"],
-            }
+        # 2. 显式声明 14 维动作特征与状态特征，与 DualPiperXEE / DualUmaEE 严格对齐
         features = {
-            ACTION: action_features,
+            ACTION: {"dtype": "float32", "shape": (len(ACTION_KEYS),), "names": ACTION_KEYS},
             REWARD: {"dtype": "float32", "shape": (1,), "names": None},
             DONE: {"dtype": "bool", "shape": (1,), "names": None},
         }
-        if use_gripper:
-            features["complementary_info.discrete_penalty"] = {
-                "dtype": "float32",
-                "shape": (1,),
-                "names": ["discrete_penalty"],
-            }
+
+        # if use_gripper:
+        #     features["complementary_info.discrete_penalty"] = {
+        #         "dtype": "float32",
+        #         "shape": (1,),
+        #         "names": ["discrete_penalty"],
+        #     }
 
         for key, value in transition[TransitionKey.OBSERVATION].items():
             if key == OBS_STATE:
                 features[key] = {
                     "dtype": "float32",
                     "shape": value.squeeze(0).shape,
-                    "names": None,
+                    "names": STATE_KEYS,
                 }
-            if "image" in key:
+            elif "image" in key:
                 features[key] = {
                     "dtype": "video",
                     "shape": value.squeeze(0).shape,
@@ -503,16 +493,18 @@ def control_loop(
         while episode_idx < cfg.dataset.num_episodes_to_record:
             step_start_time = time.perf_counter()
 
-            # Create a neutral action (no movement)
-            neutral_action = torch.tensor([0.0, 0.0, 0.0], dtype=torch.float32)
-            if use_gripper:
-                neutral_action = torch.cat([neutral_action, torch.tensor([1.0])])  # Gripper stay
-
             observation = {
                 k: v.squeeze(0).cpu()
                 for k, v in transition[TransitionKey.OBSERVATION].items()
                 if isinstance(v, torch.Tensor)
             }
+
+            # 4. 构造 14 维默认静止动作（未按下 UMA 使能键时使用）：
+            #    双臂 6D 增量为 0，左右夹爪保持当前真实开合度（防止松开使能键时夹爪误动作）
+            curr_state = observation[OBS_STATE]
+            neutral_action = torch.zeros(len(ACTION_KEYS), dtype=torch.float32)
+            neutral_action[6] = curr_state[6]    # left_gripper.pos
+            neutral_action[13] = curr_state[13]  # right_gripper.pos
 
             transition = step_env_and_process_transition(
                 env=env,
@@ -523,48 +515,55 @@ def control_loop(
             )
             terminated = transition.get(TransitionKey.DONE, False)
             truncated = transition.get(TransitionKey.TRUNCATED, False)
+            info = transition.get(TransitionKey.INFO, {})
+            is_intervention = bool(info.get(TeleopEvents.IS_INTERVENTION, False))
+            rerecord_episode = bool(info.get(TeleopEvents.RERECORD_EPISODE, False))
 
-            if cfg.mode == "record":
-                action_to_record = transition[TransitionKey.COMPLEMENTARY_DATA].get(
-                    "teleop_action", transition[TransitionKey.ACTION]
-                )
-                frame = {
-                    **observation,
-                    ACTION: action_to_record.cpu(),
-                    REWARD: np.array([transition[TransitionKey.REWARD]], dtype=np.float32),
-                    DONE: np.array([terminated or truncated], dtype=bool),
-                }
-                if use_gripper:
-                    discrete_penalty = transition[TransitionKey.COMPLEMENTARY_DATA].get(
-                        "discrete_penalty", 0.0
+            # 6. 录制数据帧（仅在人工遥操介入中，或触发回合结束/成功信号时写入，过滤发呆静止帧）
+            if cfg.mode == "record" and dataset is not None:
+                if is_intervention or terminated or truncated:
+                    # InterventionActionProcessorStep 已将实际执行的 14 维动作存入 teleop_action
+                    executed_action = transition[TransitionKey.COMPLEMENTARY_DATA].get(
+                        "teleop_action", transition[TransitionKey.ACTION]
                     )
-                    frame["complementary_info.discrete_penalty"] = np.array(
-                        [discrete_penalty], dtype=np.float32
-                    )
-
-                if dataset is not None:
-                    frame["task"] = cfg.dataset.task
+                    frame = {
+                        **observation,
+                        ACTION: executed_action.detach().cpu().to(torch.float32),
+                        REWARD: np.array([transition[TransitionKey.REWARD]], dtype=np.float32),
+                        DONE: np.array([terminated or truncated], dtype=bool),
+                        "task": cfg.dataset.task,
+                    }
                     dataset.add_frame(frame)
+                    episode_step += 1
 
-            episode_step += 1
-
-            # Handle episode termination
+            # 7. 回合结束处理（右手外侧键成功结束 / 左手外侧键重录 / 达到最大步数截断）
             if terminated or truncated:
                 episode_time = time.perf_counter() - episode_start_time
                 logging.info(
-                    f"Episode ended after {episode_step} steps in {episode_time:.1f}s with reward {transition[TransitionKey.REWARD]}"
+                    f"Episode {episode_idx} ended: steps={episode_step}, "
+                    f"time={episode_time:.1f}s, reward={transition[TransitionKey.REWARD]}, "
+                    f"rerecord={rerecord_episode}"
                 )
-                episode_step = 0
-                episode_idx += 1
 
-                if dataset is not None:
-                    if transition[TransitionKey.INFO].get(TeleopEvents.RERECORD_EPISODE, False):
-                        logging.info(f"Re-recording episode {episode_idx}")
+                if cfg.mode == "record" and dataset is not None:
+                    if rerecord_episode or episode_step == 0:
+                        # 按下左手外侧键，或本回合未录到任何有效帧 -> 清空缓冲区重录本回合
+                        logging.info(f"Discard & re-recording episode {episode_idx}")
                         dataset.clear_episode_buffer()
-                        episode_idx -= 1
                     else:
+                        # 按下右手外侧键（或正常结束） -> 保存本回合并推进索引
                         logging.info(f"Saving episode {episode_idx}")
                         dataset.save_episode()
+                        episode_idx += 1
+                else:
+                    # 非录制模式（纯联调测试），直接推进回合计数
+                    episode_idx += 1
+
+                # 重置计步器并驱动双臂平滑回零，准备下一回合
+                episode_step = 0
+                episode_start_time = time.perf_counter()
+                if episode_idx < cfg.dataset.num_episodes_to_record:
+                    transition = reset_and_build_transition(env, env_processor, action_processor)
 
                 # Reset for new episode
                 transition = reset_and_build_transition(env, env_processor, action_processor)
@@ -572,15 +571,11 @@ def control_loop(
             # Maintain fps timing
             precise_sleep(max(dt - (time.perf_counter() - step_start_time), 0.0))
     finally:
-        if dataset is not None and dataset.writer is not None and dataset.writer.image_writer is not None:
-            logging.info("Waiting for image writer to finish...")
-            dataset.writer.image_writer.stop()
-
-    if dataset is not None and cfg.dataset.push_to_hub:
-        logging.info("Finalizing dataset before pushing to hub")
-        dataset.finalize()
-        logging.info("Pushing dataset to hub")
-        dataset.push_to_hub()
+        if dataset is not None:
+            if dataset.writer is not None and dataset.writer.image_writer is not None:
+                logging.info("Waiting for image writer to finish...")
+                dataset.writer.image_writer.stop()
+            dataset.finalize()
 
 
 def replay_trajectory(

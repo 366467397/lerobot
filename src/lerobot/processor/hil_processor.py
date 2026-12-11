@@ -39,6 +39,7 @@ from .pipeline import (
     ProcessorStepRegistry,
     TruncatedProcessorStep,
 )
+from lerobot.robots.dual_piper_x_ee.robot_dual_piper_x_ee import ACTION_KEYS
 
 GRIPPER_KEY = "gripper"
 DISCRETE_PENALTY_KEY = "discrete_penalty"
@@ -496,18 +497,18 @@ class InterventionActionProcessorStep(ProcessorStep):
             The modified transition, potentially with an overridden action, updated
             reward, and termination status.
         """
+    use_gripper: bool = True
+    terminate_on_success: bool = True
+
+    def __call__(self, transition: EnvTransition) -> EnvTransition:
         action = transition.get(TransitionKey.ACTION)
         if not isinstance(action, torch.Tensor):
             raise ValueError(f"Action should be a PolicyAction type got {type(action)}")
 
-        # Get intervention signals from complementary data
-        info = transition.get(TransitionKey.INFO)
-        if info is None:
-            info = {}
-        complementary_data = transition.get(TransitionKey.COMPLEMENTARY_DATA)
-        if complementary_data is None:
-            complementary_data = {}
-        teleop_action = complementary_data.get(TELEOP_ACTION_KEY, {})
+        info = transition.get(TransitionKey.INFO) or {}
+        complementary_data = transition.get(TransitionKey.COMPLEMENTARY_DATA) or {}
+        teleop_action = complementary_data.get(TELEOP_ACTION_KEY)
+
         is_intervention = _get_event(info, TeleopEvents.IS_INTERVENTION, False)
         terminate_episode = _get_event(info, TeleopEvents.TERMINATE_EPISODE, False)
         success = _get_event(info, TeleopEvents.SUCCESS, False)
@@ -515,46 +516,34 @@ class InterventionActionProcessorStep(ProcessorStep):
 
         new_transition = transition.copy()
 
-        # Override action if intervention is active
+        # 人工介入时，用UMA主臂的14维增量动作覆盖策略动作
         if is_intervention and teleop_action is not None:
             if isinstance(teleop_action, dict):
-                # Convert teleop_action dict to tensor format
-                action_list = [
-                    teleop_action.get("delta_x", 0.0),
-                    teleop_action.get("delta_y", 0.0),
-                    teleop_action.get("delta_z", 0.0),
-                ]
-                if self.use_gripper:
-                    action_list.append(teleop_action.get(GRIPPER_KEY, 1.0))
+                action_list = [float(teleop_action[k]) for k in ACTION_KEYS]
             elif isinstance(teleop_action, np.ndarray):
                 action_list = teleop_action.tolist()
             else:
                 action_list = teleop_action
 
-            teleop_action_tensor = torch.tensor(action_list, dtype=action.dtype, device=action.device)
-            new_transition[TransitionKey.ACTION] = teleop_action_tensor
+            new_transition[TransitionKey.ACTION] = torch.tensor(
+                action_list, dtype=action.dtype, device=action.device
+            )
 
-        # Handle episode termination
         new_transition[TransitionKey.DONE] = bool(terminate_episode) or (
             self.terminate_on_success and success
         )
         new_transition[TransitionKey.REWARD] = float(success)
 
-        # Update info with intervention metadata
-        info = new_transition.get(TransitionKey.INFO)
-        if info is None:
-            info = {}
-        _set_event(info, TeleopEvents.IS_INTERVENTION, is_intervention)
-        _set_event(info, TeleopEvents.RERECORD_EPISODE, rerecord_episode)
-        _set_event(info, TeleopEvents.SUCCESS, success)
-        new_transition[TransitionKey.INFO] = info
+        new_info = dict(info)
+        _set_event(new_info, TeleopEvents.IS_INTERVENTION, is_intervention)
+        _set_event(new_info, TeleopEvents.RERECORD_EPISODE, rerecord_episode)
+        _set_event(new_info, TeleopEvents.SUCCESS, success)
+        new_transition[TransitionKey.INFO] = new_info
 
-        # Update complementary data with teleop action
-        complementary_data = new_transition.get(TransitionKey.COMPLEMENTARY_DATA)
-        if complementary_data is None:
-            complementary_data = {}
-        complementary_data[TELEOP_ACTION_KEY] = new_transition.get(TransitionKey.ACTION)
-        new_transition[TransitionKey.COMPLEMENTARY_DATA] = complementary_data
+        # 将实际执行的动作（策略或人工）写入 complementary_data["teleop_action"]，供 Actor 存入 Buffer
+        new_comp = dict(complementary_data)
+        new_comp[TELEOP_ACTION_KEY] = new_transition[TransitionKey.ACTION]
+        new_transition[TransitionKey.COMPLEMENTARY_DATA] = new_comp
 
         return new_transition
 
