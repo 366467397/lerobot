@@ -1,0 +1,143 @@
+{
+  "job_name": "piper_x_hilserl",                 // 本次训练/评估任务的唯一标识名，用于区分日志和监控指标
+  "output_dir": "outputs/train/piper_x_hilserl", // 所有输出文件（权重 Checkpoint、日志、在线缓存数据集）的保存根目录
+  "seed": 42,                                    // 全局随机种子，保证模型初始化和采样的可复现性
+  "resume": false,                               // 是否从 output_dir/checkpoints/last 断点恢复训练；首次训练设为 false
+  "batch_size": 32,                              // Learner 每次梯度更新采样的总批次大小（在线数据与离线数据之和）
+  "online_ratio": 0.5,                           // 训练批次中在线采集数据的占比（0.5 表示 50% 在线数据 + 50% 离线/人工示教数据）
+  "log_freq": 10,                                // 每隔多少个优化步（optimization_step）向终端和日志记录器打印一次训练指标
+  "save_freq": 2000,                             // 每隔多少个优化步保存一次模型 Checkpoint 和经验回放池快照
+  "save_checkpoint": true,                       // 是否启用定期保存 Checkpoint 功能
+
+  "dataset": {                                   // 离线示教数据集配置（用于初始化 offline_replay_buffer；若纯在线训练可删掉此块）
+    "repo_id": "local/piper_x_demos",            // 数据集名称标识（本地加载时作为逻辑 ID 使用）
+    "root": "datasets/piper_x_demos"             // 预先用 record 模式录制的本地示教数据集磁盘路径
+  },
+
+  "env": {                                       // 机器人交互环境与硬件配置
+    "name": "real_robot",                        // 环境类型名称，真机 HIL-SERL 固定填 "real_robot"
+    "task": "parcel_push",                       // 当前操作任务的名称标签
+    "fps": 20,                                   // 控制主循环目标频率（Hz），即每秒下发 20 次动作指令（周期 50ms）
+
+    "robot": {                                   // 受控从臂机器人配置（对应 DualPiperXEEConfig）
+      "type": "dual_piper_x_ee",                 // 注册的机器人插件类型名，指向 DualPiperXEE
+      "execute_actions": true,                   // 是否允许向底层真机发送控制指令（RL 训练与推理时必须为 true）
+      "max_delta_pos": 0.02,                     // 单步末端平移最大安全限幅（米），此处限制单步最大移动 2cm
+      "max_delta_rot": 0.10,                     // 单步末端旋转最大安全限幅（弧度），此处限制单步最大旋转约 5.7°
+      "cameras": {                               // 接入的相机设备字典，键名需与下方图像特征名后缀严格一致
+        "top": {                                 // 顶视全局相机配置
+          "type": "opencv",                      // 相机驱动类型（OpenCV USB 采集）
+          "index_or_path": 0,                    // Linux 设备编号（对应 /dev/video0）
+          "width": 640,                          // 相机原始采集图像宽度（像素）
+          "height": 480,                         // 相机原始采集图像高度（像素）
+          "fps": 30                              // 相机硬件采集帧率
+        },
+        "wrist": {                               // 腕部局部相机配置
+          "type": "opencv",                      // 相机驱动类型
+          "index_or_path": 2,                    // Linux 设备编号（对应 /dev/video2）
+          "width": 640,                          // 相机原始采集图像宽度（像素）
+          "height": 480,                         // 相机原始采集图像高度（像素）
+          "fps": 30                              // 相机硬件采集帧率
+        }
+      }
+    },
+
+    "teleop": {                                  // 人工遥操介入设备配置（对应 DualUmaEEConfig）
+      "type": "dual_uma_ee"                      // 注册的遥操设备插件类型名，通过 ZMQ 接收 UMA 主臂增量与按键信号
+    },
+
+    "processor": {                               // 环境观测、超时与奖励处理流水线配置
+      "reset": {                                 // 回合复位与超时截断配置
+        "control_time_s": 20.0,                  // 单回合最大运行时间（秒），配合 fps=20 即最多运行 400 步后自动截断并复位
+        "terminate_on_success": true             // 一旦判定任务成功（奖励分类器触发或按下右手手柄键），立即结束当前回合
+      },
+      "reward_classifier": {                     // 基于视觉的自动奖励分类器配置（若仅靠人工按键给奖励可删掉此块）
+        "pretrained_path": "outputs/reward_classifier/pretrained_model", // 预训练奖励分类器权重路径
+        "success_threshold": 0.85,               // 分类器输出概率大于 0.85 时判定任务成功
+        "success_reward": 1.0,                   // 任务成功时给予的奖励标量值
+        "terminate_on_success": true             // 分类器判定成功后是否立即终止当前回合
+      }
+    }
+  },
+
+  "policy": {                                    // SAC 策略网络与归一化配置（对应 GaussianActorConfig）
+    "type": "gaussian_actor",                    // 策略模型类型名，HIL-SERL 连续控制固定使用 "gaussian_actor"
+    "device": "cuda",                            // 策略前向推理与反向传播使用的计算设备（GPU）
+    "storage_device": "cpu",                     // ReplayBuffer 经验数据存放的设备（放内存 CPU 可节省显存）
+    "vision_encoder_name": "lerobot/resnet10",   // 图像特征提取骨干网络（HIL-SERL 官方标配轻量级 ResNet-10）
+    "freeze_vision_encoder": true,               // 是否冻结 ResNet-10 骨干参数（true 可大幅加快 RL 训练并防过拟合）
+    "shared_encoder": true,                      // Actor 和 Critic 是否共享同一个观测编码器
+    "online_steps": 100000,                      // 在线环境交互总步数上限（10 万步）
+    "online_buffer_capacity": 50000,             // 在线经验回放池最大容量（存储所有策略探索 + 人工接管数据）
+    "offline_buffer_capacity": 50000,            // 离线经验回放池最大容量（存储初始示教 + 训练期间人工接管的修正数据）
+    "online_step_before_learning": 200,          // 在线池至少收集满 200 步数据后，Learner 才开始执行梯度更新
+
+    "input_features": {                          // 策略网络输入特征的维度声明（必须与环境实际输出严格匹配）
+      "observation.state": {                     // 本体状态输入（左右臂 6D 位姿 + 夹爪，共 14 维）
+        "type": "STATE",                         // 特征类型为状态向量
+        "shape": [14]                            // 状态向量维度为 14
+      },
+      "observation.images.top": {                // 顶视相机图像输入（必须与 env.robot.cameras 中的键名对应）
+        "type": "VISUAL",                        // 特征类型为视觉图像
+        "shape": [3, 128, 128]                   // 输入网络的张量形状：[通道数 C, 高度 H, 宽度 W]
+      },
+      "observation.images.wrist": {              // 腕部相机图像输入
+        "type": "VISUAL",                        // 特征类型为视觉图像
+        "shape": [3, 128, 128]                   // 输入网络的张量形状：[通道数 C, 高度 H, 宽度 W]
+      }
+    },
+
+    "output_features": {                         // 策略网络输出动作的维度声明
+      "action": {                                // 动作输出特征
+        "type": "ACTION",                        // 特征类型为动作向量
+        "shape": [14]                            // 动作维度为 14：[左臂6D增量, 左夹爪, 右臂6D增量, 右夹爪]
+      }
+    },
+
+    "normalization_mapping": {                   // 各类型特征采用的归一化算法映射
+      "VISUAL": "MEAN_STD",                      // 图像像素采用均值-标准差归一化：(x - mean) / std
+      "STATE": "MIN_MAX",                        // 本体状态采用最大最小值归一化，线性映射到 [-1, 1]
+      "ACTION": "MIN_MAX"                        // 动作空间采用最大最小值归一化，[-1, 1] 与物理动作范围双向线性映射
+    },
+
+    "dataset_stats": {                           // 归一化/反归一化所需的统计边界参数
+      "observation.images.top": {                // 顶视相机 ImageNet 标准归一化参数
+        "mean": [0.485, 0.456, 0.406],           // RGB 三通道均值
+        "std": [0.229, 0.224, 0.225]             // RGB 三通道标准差
+      },
+      "observation.images.wrist": {              // 腕部相机 ImageNet 标准归一化参数
+        "mean": [0.485, 0.456, 0.406],           // RGB 三通道均值
+        "std": [0.229, 0.224, 0.225]             // RGB 三通道标准差
+      },
+      "observation.state": {                     // 14 维本体状态的物理工作空间上下界（用于归一化到 [-1, 1]）
+        "min": [                                 // 14 维状态最小值：
+          -0.6, -0.6, 0.0, -3.14, -3.14, -3.14, 0.0, // 左臂 [x, y, z(米), rx, ry, rz(弧度), gripper(米)] 下界
+          -0.6, -0.6, 0.0, -3.14, -3.14, -3.14, 0.0  // 右臂 [x, y, z(米), rx, ry, rz(弧度), gripper(米)] 下界
+        ],
+        "max": [                                 // 14 维状态最大值：
+           0.6,  0.6, 0.8,  3.14,  3.14,  3.14, 0.07,// 左臂 [x, y, z(米), rx, ry, rz(弧度), gripper(米)] 上界
+           0.6,  0.6, 0.8,  3.14,  3.14,  3.14, 0.07 // 右臂 [x, y, z(米), rx, ry, rz(弧度), gripper(米)] 上界
+        ]
+      },
+      "action": {                                // 14 维输出动作的物理上下界（用于将策略的 [-1, 1] 反归一化为物理指令）
+        "min": [                                 // 14 维动作最小值（对应网络输出 -1.0）：
+          -0.02, -0.02, -0.02, -0.10, -0.10, -0.10, 0.0, // 左臂单步最大负向平移/旋转增量，及夹爪全闭(0.0m)
+          -0.02, -0.02, -0.02, -0.10, -0.10, -0.10, 0.0  // 右臂单步最大负向平移/旋转增量，及夹爪全闭(0.0m)
+        ],
+        "max": [                                 // 14 维动作最大值（对应网络输出 +1.0）：
+           0.02,  0.02,  0.02,  0.10,  0.10,  0.10, 0.07,// 左臂单步最大正向平移/旋转增量，及夹爪全开(0.07m)
+           0.02,  0.02,  0.02,  0.10,  0.10,  0.10, 0.07 // 右臂单步最大正向平移/旋转增量，及夹爪全开(0.07m)
+        ]
+      }
+    }
+  },
+
+  "algorithm": {                                 // 强化学习算法超参数配置（对应 SACAlgorithmConfig）
+    "type": "sac",                               // 算法类型：Soft Actor-Critic（软演员-评论家算法）
+    "actor_lr": 0.0003,                          // Actor 策略网络的学习率（3e-4）
+    "critic_lr": 0.0003,                         // Critic 价值网络（Q 函数）的学习率（3e-4）
+    "temperature_lr": 0.0003,                    // 自适应熵温度系数 alpha 的学习率（3e-4）
+    "discount": 0.99,                            // 未来奖励折扣因子 gamma（0.99 适合 20Hz 短周期操作任务）
+    "utd_ratio": 2                               // Update-To-Data 比率：每采样一次数据执行 2 次 Critic 更新，提高样本效率
+  }
+}

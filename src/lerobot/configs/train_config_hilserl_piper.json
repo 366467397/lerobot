@@ -1,0 +1,105 @@
+{
+  "job_name": "piper_x_hilserl",
+  "output_dir": "outputs/train/piper_x_hilserl",
+  "seed": 42,
+  "resume": false,
+  "batch_size": 32,
+  "online_ratio": 0.5,
+  "log_freq": 10,
+  "save_freq": 2000,
+  "save_checkpoint": true,
+  "dataset": {
+    "repo_id": "local/piper_x_demos"
+  },
+  "env": {
+    "name": "real_robot",
+    "task": "parcel_push",
+    "fps": 20,
+    "robot": {
+      "type": "dual_piper_x_ee",
+      "execute_actions": true,
+      "max_delta_pos": 0.02,
+      "max_delta_rot": 0.10,
+      "cameras": {
+        "top": {
+          "type": "orbbec",
+          "serial_number_or_name": "CP2AA630005M",
+          "width": 640,
+          "height": 480,
+          "fps": 30
+        }
+      }
+    },
+    "teleop": {
+      "type": "dual_uma_ee"
+    },
+    "processor": {
+      "reset": {
+        "control_time_s": 20.0,
+        "terminate_on_success": true
+      }
+    }
+  },
+  "policy": {
+    "type": "gaussian_actor",
+    "device": "cuda",
+    "storage_device": "cpu",
+    "vision_encoder_name": "lerobot/resnet10",
+    "freeze_vision_encoder": true,
+    "shared_encoder": true,
+    "online_steps": 100000,
+    "online_buffer_capacity": 50000,
+    "offline_buffer_capacity": 50000,
+    "online_step_before_learning": 200,
+    "input_features": {
+      "observation.state": { "type": "STATE", "shape": [14] },
+      "observation.images.top": { "type": "VISUAL", "shape": [3, 128, 128] }
+    },
+    "output_features": {
+      "action": { "type": "ACTION", "shape": [14] }
+    },
+    "normalization_mapping": {
+      "VISUAL": "MEAN_STD",
+      "STATE": "MIN_MAX",
+      "ACTION": "MIN_MAX"
+    },
+    "dataset_stats": {
+      "observation.images.top": {
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225]
+      },
+      "observation.images.wrist": {
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225]
+      },
+      "observation.state": {
+        "min": [
+          -0.6, -0.6, 0.0, -3.14, -3.14, -3.14, 0.0,
+          -0.6, -0.6, 0.0, -3.14, -3.14, -3.14, 0.0
+        ],
+        "max": [
+           0.6,  0.6, 0.8,  3.14,  3.14,  3.14, 0.07,
+           0.6,  0.6, 0.8,  3.14,  3.14,  3.14, 0.07
+        ]
+      },
+      "action": {
+        "min": [
+          -0.02, -0.02, -0.02, -0.10, -0.10, -0.10, 0.0,
+          -0.02, -0.02, -0.02, -0.10, -0.10, -0.10, 0.0
+        ],
+        "max": [
+           0.02,  0.02,  0.02,  0.10,  0.10,  0.10, 0.07,
+           0.02,  0.02,  0.02,  0.10,  0.10,  0.10, 0.07
+        ]
+      }
+    }
+  },
+  "algorithm": {
+    "type": "sac",
+    "actor_lr": 0.0003,
+    "critic_lr": 0.0003,
+    "temperature_lr": 0.0003,
+    "discount": 0.99,
+    "utd_ratio": 2
+  }
+}
