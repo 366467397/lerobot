@@ -23,6 +23,7 @@ import gymnasium as gym
 import numpy as np
 import torch
 
+from lerobot.cameras.orbbec import OrbbecCameraConfig
 from lerobot.cameras import opencv  # noqa: F401
 from lerobot.configs import parser
 from lerobot.datasets import LeRobotDataset
@@ -233,8 +234,6 @@ def make_robot_env(cfg: HILSerlRobotEnvConfig) -> tuple[gym.Env, Any]:
     """
     # Check if this is a GymHIL simulation environment
     assert cfg.robot is not None and cfg.teleop is not None
-    # 确保 RL 阶段机器人执行下发动作
-    cfg.robot.execute_actions = True
     robot = make_robot_from_config(cfg.robot)
     teleop_device = make_teleoperator_from_config(cfg.teleop)
     teleop_device.connect()

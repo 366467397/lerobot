@@ -1,0 +1,37 @@
+{
+  "dataset": {
+    "repo_id": "local/piper_x_demos",
+    "task": "pick up the object",
+    "num_episodes_to_record": 20,
+    "push_to_hub": false
+  },
+  "env": {
+    "name": "real_robot",
+    "task": "parcel_push",
+    "fps": 20,
+    "robot": {
+      "type": "dual_piper_x_ee",
+      "execute_actions": false,
+      "max_delta_pos": 0.02,
+      "max_delta_rot": 0.10,
+      "cameras": {
+        "top": {
+          "type": "orbbec",
+          "serial_number_or_name": "CP2AA630005M",
+          "width": 640,
+          "height": 480,
+          "fps": 30
+        }
+      }
+    },
+    "teleop": {
+      "type": "dual_uma_ee"
+    },
+    "processor": {
+      "reset": {
+        "control_time_s": 20.0,
+        "terminate_on_success": true
+      }
+    }
+  }
+}
