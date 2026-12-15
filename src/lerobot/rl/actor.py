@@ -83,6 +83,7 @@ import torch
 from torch import nn
 from torch.multiprocessing import Queue
 
+from lerobot.cameras.orbbec import OrbbecCameraConfig
 from lerobot.cameras import opencv  # noqa: F401
 from lerobot.configs import parser
 from lerobot.policies import make_policy, make_pre_post_processors

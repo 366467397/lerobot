@@ -72,6 +72,7 @@ from torch import nn
 from torch.multiprocessing import Queue
 from torch.optim.optimizer import Optimizer
 
+from lerobot.cameras.orbbec import OrbbecCameraConfig
 from lerobot.cameras import opencv  # noqa: F401
 from lerobot.common.trackio_utils import TrackioLogger
 from lerobot.common.train_utils import (

@@ -1,6 +1,5 @@
 {
   "job_name": "piper_x_hilserl",
-  "output_dir": "outputs/train/piper_x_hilserl",
   "seed": 42,
   "resume": false,
   "batch_size": 32,
@@ -9,16 +8,16 @@
   "save_freq": 2000,
   "save_checkpoint": true,
   "dataset": {
-    "repo_id": "local/piper_x_demos",
-    "task": "pick up the object"
+    "repo_id": "local/piper_x_demos"
   },
   "env": {
+    "type": "gym_manipulator",
     "name": "real_robot",
     "task": "parcel_push",
     "fps": 20,
     "robot": {
       "type": "dual_piper_x_ee",
-      "execute_actions": true,
+      "execute_actions": false,
       "max_delta_pos": 0.02,
       "max_delta_rot": 0.10,
       "cameras": {
@@ -35,6 +34,9 @@
       "type": "dual_uma_ee"
     },
     "processor": {
+      "image_preprocessing": {
+        "resize_size": [128, 128]
+      },
       "reset": {
         "control_time_s": 20.0,
         "terminate_on_success": true
@@ -43,14 +45,16 @@
   },
   "policy": {
     "type": "gaussian_actor",
+    "push_to_hub": false,
+    "trust_remote_code": true,
     "device": "cuda",
     "storage_device": "cpu",
     "vision_encoder_name": "lerobot/resnet10",
     "freeze_vision_encoder": true,
     "shared_encoder": true,
     "online_steps": 100000,
-    "online_buffer_capacity": 50000,
-    "offline_buffer_capacity": 50000,
+    "online_buffer_capacity": 10000,
+    "offline_buffer_capacity": 10000,
     "online_step_before_learning": 200,
     "input_features": {
       "observation.state": { "type": "STATE", "shape": [14] },

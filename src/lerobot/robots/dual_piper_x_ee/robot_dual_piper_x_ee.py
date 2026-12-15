@@ -168,6 +168,8 @@ class DualPiperXEE(Robot):  # 实现LeRobot标准Robot子类
         # 仅当 execute_actions=True（模型推理/策略控制阶段）时，才通过 ZMQ 发送控制指令
         if self.config.execute_actions:
             self._pub.send_string(json.dumps({"action": vec, "reset": False}))  # 打包JSON并通过ZMQ发送给桥接节点
+        else:
+            print(json.dumps({"action": vec, "reset": False}))
         return clipped_action  # 返回实际下发的动作字典
 
     def reset_to_home(self) -> None:  # HIL-SERL回合结束时调用的复位方法

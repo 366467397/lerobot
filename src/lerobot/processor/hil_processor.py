@@ -525,9 +525,17 @@ class InterventionActionProcessorStep(ProcessorStep):
             else:
                 action_list = teleop_action
 
-            new_transition[TransitionKey.ACTION] = torch.tensor(
+            # new_transition[TransitionKey.ACTION] = torch.tensor(
+            #     action_list, dtype=action.dtype, device=action.device
+            # )
+            teleop_tensor = torch.tensor(
                 action_list, dtype=action.dtype, device=action.device
             )
+            # 与输入 action 的维度对齐（如 actor 传入 (1, 14) 时也保持 (1, 14)，control_loop 传入 (14,) 时保持 (14,)）
+            if action.ndim == 2 and teleop_tensor.ndim == 1:
+                teleop_tensor = teleop_tensor.unsqueeze(0)
+
+            new_transition[TransitionKey.ACTION] = teleop_tensor
 
         new_transition[TransitionKey.DONE] = bool(terminate_episode) or (
             self.terminate_on_success and success

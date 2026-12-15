@@ -190,6 +190,7 @@ class RobotEnv(gym.Env):
     def step(self, action) -> tuple[RobotObservation, float, bool, bool, dict[str, Any]]:
         """Execute one environment step with given action."""
         act_arr = action.detach().cpu().numpy() if isinstance(action, torch.Tensor) else action
+        act_arr = act_arr.squeeze()  # 将 (1, 14) 压缩为 (14,)
         action_dict = {k: float(v) for k, v in zip(ACTION_KEYS, act_arr, strict=True)}
         self.robot.send_action(action_dict)
 
