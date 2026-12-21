@@ -67,6 +67,7 @@ from .hil_processor import (
     InterventionActionProcessorStep,
     RewardClassifierProcessorStep,
     TimeLimitProcessorStep,
+    YoloRewardProcessorStep,
 )
 from .image_augmentation_processor import ImageAugmentationProcessorStep
 from .joint_reorder_processor import JointReorderProcessorStep
@@ -189,4 +190,5 @@ __all__ = [
     "to_relative_actions",
     "UnnormalizerProcessorStep",
     "VanillaObservationProcessorStep",
+    "YoloRewardProcessorStep",
 ]

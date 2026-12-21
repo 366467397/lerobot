@@ -52,6 +52,7 @@ from lerobot.processor import (
     VanillaObservationProcessorStep,
     create_transition,
     identity_transition,
+    YoloRewardProcessorStep,
 )
 from lerobot.robots import (  # noqa: F401
     RobotConfig,
@@ -275,6 +276,16 @@ def make_processors(
     #     if cfg.processor.observation.add_current_to_observation:
     #         env_pipeline_steps.append(MotorCurrentProcessorStep(robot=env.robot))
 
+    env_pipeline_steps.append(
+        YoloRewardProcessorStep(
+            image_key="observation.images.top",
+            target_class_id=1,
+            conf_threshold=0.6,
+            success_reward=1.0,
+            terminate_on_success=terminate_on_success,
+        )
+    )
+
     if cfg.processor.image_preprocessing is not None:
         env_pipeline_steps.append(
             ImageCropResizeProcessorStep(
@@ -303,20 +314,20 @@ def make_processors(
     #         )
     #     )
 
-    if (
-        cfg.processor.reward_classifier is not None
-        and cfg.processor.reward_classifier.pretrained_path is not None
-    ):
-        env_pipeline_steps.append(
-            RewardClassifierProcessorStep(
-                pretrained_path=cfg.processor.reward_classifier.pretrained_path,
-                device=device,
-                success_threshold=cfg.processor.reward_classifier.success_threshold,
-                success_reward=cfg.processor.reward_classifier.success_reward,
-                trust_remote_code=cfg.processor.reward_classifier.trust_remote_code,
-                terminate_on_success=terminate_on_success,
-            )
-        )
+    # if (
+    #     cfg.processor.reward_classifier is not None
+    #     and cfg.processor.reward_classifier.pretrained_path is not None
+    # ):
+    #     env_pipeline_steps.append(
+    #         RewardClassifierProcessorStep(
+    #             pretrained_path=cfg.processor.reward_classifier.pretrained_path,
+    #             device=device,
+    #             success_threshold=cfg.processor.reward_classifier.success_threshold,
+    #             success_reward=cfg.processor.reward_classifier.success_reward,
+    #             trust_remote_code=cfg.processor.reward_classifier.trust_remote_code,
+    #             terminate_on_success=terminate_on_success,
+    #         )
+    #     )
 
     env_pipeline_steps.append(AddBatchDimensionProcessorStep())
     env_pipeline_steps.append(DeviceProcessorStep(device=device))

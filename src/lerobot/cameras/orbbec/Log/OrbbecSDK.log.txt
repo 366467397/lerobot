@@ -1,0 +1,312 @@
+[12/19 16:21:47.703081][info][62593][HostTimestampProvider.cpp:36] Update clock type to: realtime(0)
+[12/19 16:21:47.776943][info][62593][LinuxUsbPal.cpp:334] Create PollingDeviceWatcher!
+[12/19 16:21:47.776952][info][62593][DeviceManager.cpp:25] Current found device(s): (1)
+[12/19 16:21:47.776954][info][62593][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:21:47.776955][info][62593][DeviceManager.cpp:488] Enable net device enumeration: true
+[12/19 16:21:48.794395][info][62593][DeviceManager.cpp:25] Current device(s) list: (1)
+[12/19 16:21:48.794409][info][62593][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:21:48.795326][info][62593][G330Device.cpp:660] UVCAutoRebootOnFault=true for device: Gemini 335L
+[12/19 16:21:48.798237][info][62593][DeviceBase.cpp:833] key: AppSlot,value:1
+[12/19 16:21:48.798242][info][62593][DeviceBase.cpp:833] key: HwType,value:L2
+[12/19 16:21:48.798243][info][62593][DeviceBase.cpp:833] key: HwVer,value:V1.1
+[12/19 16:21:48.798243][info][62593][DeviceBase.cpp:833] key: IspFwVer,value:20260620
+[12/19 16:21:48.798244][info][62593][DeviceBase.cpp:833] key: IspNeedVer,value:20250930
+[12/19 16:21:48.798244][info][62593][DeviceBase.cpp:833] key: PresetVer,value:3.0.7
+[12/19 16:21:48.956016][warning][62593][PropertyServer.cpp:55] [CP2AA630005M] Property not found to register callback, propertyId: 277
+[12/19 16:21:48.956353][warning][62593][PropertyConfigHandler.hpp:53] Unsupported property '223', skipping getting, return nullvalue
+[12/19 16:21:48.965275][warning][62593][PropertyConfigHandler.hpp:95] Exporting property '190' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:48.966403][warning][62593][PresetHandler.cpp:337] Exporting ROI property '1061' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:48.966866][warning][62593][PresetHandler.cpp:710] Exporting disparity search properties while stream is not active; the values may differ from what will be applied after streaming starts
+[12/19 16:21:48.998316][warning][62593][PropertyConfigHandler.hpp:95] Exporting property '189' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:48.999251][warning][62593][PropertyConfigHandler.hpp:53] Unsupported property '277', skipping getting, return nullvalue
+[12/19 16:21:48.999516][warning][62593][PresetHandler.cpp:337] Exporting ROI property '1060' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:48.999599][info][62593][DeviceManager.cpp:200] Device created successfully! Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M FW: 1.8.10
+[12/19 16:21:48.999771][info][62593][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:21:48.999803][info][62593][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:21:49.110706][info][62593][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:21:49.110713][info][62593][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:21:49.143763][info][62593][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:21:49.143771][info][62593][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:21:49.822171][info][62593][HostTimestampProvider.cpp:36] Update clock type to: realtime(0)
+[12/19 16:21:49.823289][info][62593][LinuxUsbPal.cpp:334] Create PollingDeviceWatcher!
+[12/19 16:21:49.823298][info][62593][DeviceManager.cpp:25] Current found device(s): (1)
+[12/19 16:21:49.823299][info][62593][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:21:49.823301][info][62593][DeviceManager.cpp:488] Enable net device enumeration: true
+[12/19 16:21:50.827023][info][62593][DeviceManager.cpp:25] Current device(s) list: (1)
+[12/19 16:21:50.827037][info][62593][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:21:50.828254][info][62593][G330Device.cpp:660] UVCAutoRebootOnFault=true for device: Gemini 335L
+[12/19 16:21:50.829312][info][62593][DeviceBase.cpp:833] key: AppSlot,value:1
+[12/19 16:21:50.829319][info][62593][DeviceBase.cpp:833] key: HwType,value:L2
+[12/19 16:21:50.829320][info][62593][DeviceBase.cpp:833] key: HwVer,value:V1.1
+[12/19 16:21:50.829321][info][62593][DeviceBase.cpp:833] key: IspFwVer,value:20260620
+[12/19 16:21:50.829322][info][62593][DeviceBase.cpp:833] key: IspNeedVer,value:20250930
+[12/19 16:21:50.829323][info][62593][DeviceBase.cpp:833] key: PresetVer,value:3.0.7
+[12/19 16:21:50.987178][warning][62593][PropertyServer.cpp:55] [CP2AA630005M] Property not found to register callback, propertyId: 277
+[12/19 16:21:50.987542][warning][62593][PropertyConfigHandler.hpp:53] Unsupported property '223', skipping getting, return nullvalue
+[12/19 16:21:50.997477][warning][62593][PropertyConfigHandler.hpp:95] Exporting property '190' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:50.998812][warning][62593][PresetHandler.cpp:337] Exporting ROI property '1061' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:50.999278][warning][62593][PresetHandler.cpp:710] Exporting disparity search properties while stream is not active; the values may differ from what will be applied after streaming starts
+[12/19 16:21:51.031497][warning][62593][PropertyConfigHandler.hpp:95] Exporting property '189' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:51.032635][warning][62593][PropertyConfigHandler.hpp:53] Unsupported property '277', skipping getting, return nullvalue
+[12/19 16:21:51.032904][warning][62593][PresetHandler.cpp:337] Exporting ROI property '1060' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:51.033015][info][62593][DeviceManager.cpp:200] Device created successfully! Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M FW: 1.8.10
+[12/19 16:21:51.033205][info][62593][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:21:51.033251][info][62593][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:21:51.143630][info][62593][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:21:51.143638][info][62593][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:21:51.176387][info][62593][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:21:51.176395][info][62593][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:21:51.851800][info][62593][HostTimestampProvider.cpp:36] Update clock type to: realtime(0)
+[12/19 16:21:51.852620][info][62593][LinuxUsbPal.cpp:334] Create PollingDeviceWatcher!
+[12/19 16:21:51.852627][info][62593][DeviceManager.cpp:25] Current found device(s): (1)
+[12/19 16:21:51.852629][info][62593][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:21:51.852630][info][62593][DeviceManager.cpp:488] Enable net device enumeration: true
+[12/19 16:21:52.859957][info][62593][DeviceManager.cpp:25] Current device(s) list: (1)
+[12/19 16:21:52.859971][info][62593][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:21:52.860791][info][62593][G330Device.cpp:660] UVCAutoRebootOnFault=true for device: Gemini 335L
+[12/19 16:21:52.861442][info][62593][DeviceBase.cpp:833] key: AppSlot,value:1
+[12/19 16:21:52.861447][info][62593][DeviceBase.cpp:833] key: HwType,value:L2
+[12/19 16:21:52.861448][info][62593][DeviceBase.cpp:833] key: HwVer,value:V1.1
+[12/19 16:21:52.861448][info][62593][DeviceBase.cpp:833] key: IspFwVer,value:20260620
+[12/19 16:21:52.861448][info][62593][DeviceBase.cpp:833] key: IspNeedVer,value:20250930
+[12/19 16:21:52.861449][info][62593][DeviceBase.cpp:833] key: PresetVer,value:3.0.7
+[12/19 16:21:53.017589][warning][62593][PropertyServer.cpp:55] [CP2AA630005M] Property not found to register callback, propertyId: 277
+[12/19 16:21:53.017880][warning][62593][PropertyConfigHandler.hpp:53] Unsupported property '223', skipping getting, return nullvalue
+[12/19 16:21:53.026877][warning][62593][PropertyConfigHandler.hpp:95] Exporting property '190' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:53.028164][warning][62593][PresetHandler.cpp:337] Exporting ROI property '1061' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:53.028706][warning][62593][PresetHandler.cpp:710] Exporting disparity search properties while stream is not active; the values may differ from what will be applied after streaming starts
+[12/19 16:21:53.058843][warning][62593][PropertyConfigHandler.hpp:95] Exporting property '189' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:53.059878][warning][62593][PropertyConfigHandler.hpp:53] Unsupported property '277', skipping getting, return nullvalue
+[12/19 16:21:53.060135][warning][62593][PresetHandler.cpp:337] Exporting ROI property '1060' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:21:53.060225][info][62593][DeviceManager.cpp:200] Device created successfully! Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M FW: 1.8.10
+[12/19 16:21:53.060266][info][62593][Pipeline.cpp:54] [CP2AA630005M] Pipeline created with device: {name: Gemini 335L, sn: CP2AA630005M}, @0x5E2459AFBBE0
+[12/19 16:21:53.061304][info][62593][Pipeline.cpp:228] [CP2AA630005M] Check and set config done!
+[12/19 16:21:53.061426][info][62593][Pipeline.cpp:266] [CP2AA630005M] Try to start streams!
+[12/19 16:21:53.061430][info][62593][VideoSensor.cpp:62] [CP2AA630005M] Try to start stream: {type: Color, format: RGB, width: 640, height: 480, fps: 30}
+[12/19 16:21:53.061436][info][62593][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STOPPED to STARTING@Color
+[12/19 16:21:53.061438][info][62593][VideoSensor.cpp:131] [CP2AA630005M] Start backend stream: {type: Color, format: YUYV, width: 640, height: 480, fps: 30}
+[12/19 16:21:53.062092][info][62593][Pipeline.cpp:293] [CP2AA630005M] Start streams done!
+[12/19 16:21:53.062094][info][62593][Pipeline.cpp:250] [CP2AA630005M] Pipeline start done!
+[12/19 16:21:53.565147][info][62821][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STARTING to STREAMING@Color
+[12/19 16:21:54.103047][info][62593][Pipeline.cpp:367] [CP2AA630005M] Try to stop pipeline!
+[12/19 16:21:54.103061][info][62593][Pipeline.cpp:343] [CP2AA630005M] Try to stop streams!
+[12/19 16:21:54.103077][info][62593][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STREAMING to STOPPING@Color
+[12/19 16:21:55.239866][info][62593][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STOPPING to STOPPED@Color
+[12/19 16:21:55.239970][info][62593][Pipeline.cpp:357] [CP2AA630005M] Sensor stream stopped, sensorType=Color
+[12/19 16:21:55.239971][info][62593][Pipeline.cpp:363] [CP2AA630005M] Stop streams done!
+[12/19 16:21:55.240107][info][62593][Pipeline.cpp:393] [CP2AA630005M] Stop pipeline done!
+[12/19 16:21:55.240140][info][62593][Pipeline.cpp:65] [CP2AA630005M] Pipeline destroyed! @0x5E2459AFBBE0
+[12/19 16:21:55.240254][info][62593][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:21:55.240308][info][62593][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:21:55.402995][info][62593][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:21:55.403001][info][62593][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:21:55.488827][info][62593][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:21:55.488833][info][62593][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:23:15.710837][info][62946][HostTimestampProvider.cpp:36] Update clock type to: realtime(0)
+[12/19 16:23:15.787987][info][62946][LinuxUsbPal.cpp:334] Create PollingDeviceWatcher!
+[12/19 16:23:15.787997][info][62946][DeviceManager.cpp:25] Current found device(s): (1)
+[12/19 16:23:15.787998][info][62946][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:23:15.788000][info][62946][DeviceManager.cpp:488] Enable net device enumeration: true
+[12/19 16:23:16.790504][info][62946][DeviceManager.cpp:25] Current device(s) list: (1)
+[12/19 16:23:16.790517][info][62946][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:23:16.791325][info][62946][G330Device.cpp:660] UVCAutoRebootOnFault=true for device: Gemini 335L
+[12/19 16:23:16.794197][info][62946][DeviceBase.cpp:833] key: AppSlot,value:1
+[12/19 16:23:16.794201][info][62946][DeviceBase.cpp:833] key: HwType,value:L2
+[12/19 16:23:16.794202][info][62946][DeviceBase.cpp:833] key: HwVer,value:V1.1
+[12/19 16:23:16.794203][info][62946][DeviceBase.cpp:833] key: IspFwVer,value:20260620
+[12/19 16:23:16.794203][info][62946][DeviceBase.cpp:833] key: IspNeedVer,value:20250930
+[12/19 16:23:16.794203][info][62946][DeviceBase.cpp:833] key: PresetVer,value:3.0.7
+[12/19 16:23:16.951611][warning][62946][PropertyServer.cpp:55] [CP2AA630005M] Property not found to register callback, propertyId: 277
+[12/19 16:23:16.951939][warning][62946][PropertyConfigHandler.hpp:53] Unsupported property '223', skipping getting, return nullvalue
+[12/19 16:23:16.960900][warning][62946][PropertyConfigHandler.hpp:95] Exporting property '190' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:16.962001][warning][62946][PresetHandler.cpp:337] Exporting ROI property '1061' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:16.962478][warning][62946][PresetHandler.cpp:710] Exporting disparity search properties while stream is not active; the values may differ from what will be applied after streaming starts
+[12/19 16:23:16.994268][warning][62946][PropertyConfigHandler.hpp:95] Exporting property '189' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:16.996568][warning][62946][PropertyConfigHandler.hpp:53] Unsupported property '277', skipping getting, return nullvalue
+[12/19 16:23:16.997199][warning][62946][PresetHandler.cpp:337] Exporting ROI property '1060' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:16.997307][info][62946][DeviceManager.cpp:200] Device created successfully! Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M FW: 1.8.10
+[12/19 16:23:16.997489][info][62946][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:23:16.997538][info][62946][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:23:17.060906][info][62946][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:23:17.060915][info][62946][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:23:17.148239][info][62946][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:23:17.148246][info][62946][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:23:17.799291][info][62946][HostTimestampProvider.cpp:36] Update clock type to: realtime(0)
+[12/19 16:23:17.800162][info][62946][LinuxUsbPal.cpp:334] Create PollingDeviceWatcher!
+[12/19 16:23:17.800170][info][62946][DeviceManager.cpp:25] Current found device(s): (1)
+[12/19 16:23:17.800172][info][62946][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:23:17.800173][info][62946][DeviceManager.cpp:488] Enable net device enumeration: true
+[12/19 16:23:18.296725][info][62946][DeviceManager.cpp:25] Current device(s) list: (1)
+[12/19 16:23:18.296738][info][62946][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:23:18.298024][info][62946][G330Device.cpp:660] UVCAutoRebootOnFault=true for device: Gemini 335L
+[12/19 16:23:18.298715][info][62946][DeviceBase.cpp:833] key: AppSlot,value:1
+[12/19 16:23:18.298717][info][62946][DeviceBase.cpp:833] key: HwType,value:L2
+[12/19 16:23:18.298718][info][62946][DeviceBase.cpp:833] key: HwVer,value:V1.1
+[12/19 16:23:18.298718][info][62946][DeviceBase.cpp:833] key: IspFwVer,value:20260620
+[12/19 16:23:18.298718][info][62946][DeviceBase.cpp:833] key: IspNeedVer,value:20250930
+[12/19 16:23:18.298719][info][62946][DeviceBase.cpp:833] key: PresetVer,value:3.0.7
+[12/19 16:23:18.456181][warning][62946][PropertyServer.cpp:55] [CP2AA630005M] Property not found to register callback, propertyId: 277
+[12/19 16:23:18.456471][warning][62946][PropertyConfigHandler.hpp:53] Unsupported property '223', skipping getting, return nullvalue
+[12/19 16:23:18.465223][warning][62946][PropertyConfigHandler.hpp:95] Exporting property '190' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:18.466403][warning][62946][PresetHandler.cpp:337] Exporting ROI property '1061' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:18.466865][warning][62946][PresetHandler.cpp:710] Exporting disparity search properties while stream is not active; the values may differ from what will be applied after streaming starts
+[12/19 16:23:18.496660][warning][62946][PropertyConfigHandler.hpp:95] Exporting property '189' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:18.497849][warning][62946][PropertyConfigHandler.hpp:53] Unsupported property '277', skipping getting, return nullvalue
+[12/19 16:23:18.498115][warning][62946][PresetHandler.cpp:337] Exporting ROI property '1060' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:18.498206][info][62946][DeviceManager.cpp:200] Device created successfully! Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M FW: 1.8.10
+[12/19 16:23:18.498374][info][62946][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:23:18.498405][info][62946][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:23:18.565281][info][62946][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:23:18.565287][info][62946][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:23:18.650575][info][62946][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:23:18.650582][info][62946][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:23:19.316540][info][62946][HostTimestampProvider.cpp:36] Update clock type to: realtime(0)
+[12/19 16:23:19.317313][info][62946][LinuxUsbPal.cpp:334] Create PollingDeviceWatcher!
+[12/19 16:23:19.317321][info][62946][DeviceManager.cpp:25] Current found device(s): (1)
+[12/19 16:23:19.317323][info][62946][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:23:19.317324][info][62946][DeviceManager.cpp:488] Enable net device enumeration: true
+[12/19 16:23:20.320395][info][62946][DeviceManager.cpp:25] Current device(s) list: (1)
+[12/19 16:23:20.320409][info][62946][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:23:20.321913][info][62946][G330Device.cpp:660] UVCAutoRebootOnFault=true for device: Gemini 335L
+[12/19 16:23:20.322502][info][62946][DeviceBase.cpp:833] key: AppSlot,value:1
+[12/19 16:23:20.322503][info][62946][DeviceBase.cpp:833] key: HwType,value:L2
+[12/19 16:23:20.322504][info][62946][DeviceBase.cpp:833] key: HwVer,value:V1.1
+[12/19 16:23:20.322504][info][62946][DeviceBase.cpp:833] key: IspFwVer,value:20260620
+[12/19 16:23:20.322504][info][62946][DeviceBase.cpp:833] key: IspNeedVer,value:20250930
+[12/19 16:23:20.322505][info][62946][DeviceBase.cpp:833] key: PresetVer,value:3.0.7
+[12/19 16:23:20.478710][warning][62946][PropertyServer.cpp:55] [CP2AA630005M] Property not found to register callback, propertyId: 277
+[12/19 16:23:20.478969][warning][62946][PropertyConfigHandler.hpp:53] Unsupported property '223', skipping getting, return nullvalue
+[12/19 16:23:20.487944][warning][62946][PropertyConfigHandler.hpp:95] Exporting property '190' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:20.489051][warning][62946][PresetHandler.cpp:337] Exporting ROI property '1061' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:20.489520][warning][62946][PresetHandler.cpp:710] Exporting disparity search properties while stream is not active; the values may differ from what will be applied after streaming starts
+[12/19 16:23:20.520977][warning][62946][PropertyConfigHandler.hpp:95] Exporting property '189' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:20.522455][warning][62946][PropertyConfigHandler.hpp:53] Unsupported property '277', skipping getting, return nullvalue
+[12/19 16:23:20.522741][warning][62946][PresetHandler.cpp:337] Exporting ROI property '1060' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:23:20.522839][info][62946][DeviceManager.cpp:200] Device created successfully! Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M FW: 1.8.10
+[12/19 16:23:20.522886][info][62946][Pipeline.cpp:54] [CP2AA630005M] Pipeline created with device: {name: Gemini 335L, sn: CP2AA630005M}, @0x5E23AC282BE0
+[12/19 16:23:20.523562][info][62946][Pipeline.cpp:228] [CP2AA630005M] Check and set config done!
+[12/19 16:23:20.523710][info][62946][Pipeline.cpp:266] [CP2AA630005M] Try to start streams!
+[12/19 16:23:20.523715][info][62946][VideoSensor.cpp:62] [CP2AA630005M] Try to start stream: {type: Color, format: RGB, width: 640, height: 480, fps: 30}
+[12/19 16:23:20.523722][info][62946][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STOPPED to STARTING@Color
+[12/19 16:23:20.523724][info][62946][VideoSensor.cpp:131] [CP2AA630005M] Start backend stream: {type: Color, format: YUYV, width: 640, height: 480, fps: 30}
+[12/19 16:23:20.524398][info][62946][Pipeline.cpp:293] [CP2AA630005M] Start streams done!
+[12/19 16:23:20.524398][info][62946][Pipeline.cpp:250] [CP2AA630005M] Pipeline start done!
+[12/19 16:23:21.023742][info][63191][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STARTING to STREAMING@Color
+[12/19 16:23:21.591315][info][62946][Pipeline.cpp:367] [CP2AA630005M] Try to stop pipeline!
+[12/19 16:23:21.591322][info][62946][Pipeline.cpp:343] [CP2AA630005M] Try to stop streams!
+[12/19 16:23:21.591336][info][62946][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STREAMING to STOPPING@Color
+[12/19 16:23:22.289362][info][62946][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STOPPING to STOPPED@Color
+[12/19 16:23:22.289506][info][62946][Pipeline.cpp:357] [CP2AA630005M] Sensor stream stopped, sensorType=Color
+[12/19 16:23:22.289508][info][62946][Pipeline.cpp:363] [CP2AA630005M] Stop streams done!
+[12/19 16:23:22.289696][info][62946][Pipeline.cpp:393] [CP2AA630005M] Stop pipeline done!
+[12/19 16:23:22.289727][info][62946][Pipeline.cpp:65] [CP2AA630005M] Pipeline destroyed! @0x5E23AC282BE0
+[12/19 16:23:22.289848][info][62946][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:23:22.289905][info][62946][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:23:22.302953][info][62946][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:23:22.302956][info][62946][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:23:22.441531][info][62946][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:23:22.441533][info][62946][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:24:28.121626][info][63326][HostTimestampProvider.cpp:36] Update clock type to: realtime(0)
+[12/19 16:24:28.196201][info][63326][LinuxUsbPal.cpp:334] Create PollingDeviceWatcher!
+[12/19 16:24:28.196211][info][63326][DeviceManager.cpp:25] Current found device(s): (1)
+[12/19 16:24:28.196212][info][63326][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:24:28.196214][info][63326][DeviceManager.cpp:488] Enable net device enumeration: true
+[12/19 16:24:29.219539][info][63326][DeviceManager.cpp:25] Current device(s) list: (1)
+[12/19 16:24:29.219553][info][63326][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:24:29.220562][info][63326][G330Device.cpp:660] UVCAutoRebootOnFault=true for device: Gemini 335L
+[12/19 16:24:29.223334][info][63326][DeviceBase.cpp:833] key: AppSlot,value:1
+[12/19 16:24:29.223339][info][63326][DeviceBase.cpp:833] key: HwType,value:L2
+[12/19 16:24:29.223340][info][63326][DeviceBase.cpp:833] key: HwVer,value:V1.1
+[12/19 16:24:29.223341][info][63326][DeviceBase.cpp:833] key: IspFwVer,value:20260620
+[12/19 16:24:29.223341][info][63326][DeviceBase.cpp:833] key: IspNeedVer,value:20250930
+[12/19 16:24:29.223342][info][63326][DeviceBase.cpp:833] key: PresetVer,value:3.0.7
+[12/19 16:24:29.379908][warning][63326][PropertyServer.cpp:55] [CP2AA630005M] Property not found to register callback, propertyId: 277
+[12/19 16:24:29.380244][warning][63326][PropertyConfigHandler.hpp:53] Unsupported property '223', skipping getting, return nullvalue
+[12/19 16:24:29.389791][warning][63326][PropertyConfigHandler.hpp:95] Exporting property '190' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:29.391072][warning][63326][PresetHandler.cpp:337] Exporting ROI property '1061' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:29.391545][warning][63326][PresetHandler.cpp:710] Exporting disparity search properties while stream is not active; the values may differ from what will be applied after streaming starts
+[12/19 16:24:29.422594][warning][63326][PropertyConfigHandler.hpp:95] Exporting property '189' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:29.423958][warning][63326][PropertyConfigHandler.hpp:53] Unsupported property '277', skipping getting, return nullvalue
+[12/19 16:24:29.424211][warning][63326][PresetHandler.cpp:337] Exporting ROI property '1060' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:29.424334][info][63326][DeviceManager.cpp:200] Device created successfully! Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M FW: 1.8.10
+[12/19 16:24:29.424508][info][63326][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:24:29.424557][info][63326][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:24:29.536355][info][63326][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:24:29.536360][info][63326][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:24:29.571408][info][63326][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:24:29.571415][info][63326][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:24:30.224739][info][63326][HostTimestampProvider.cpp:36] Update clock type to: realtime(0)
+[12/19 16:24:30.225550][info][63326][LinuxUsbPal.cpp:334] Create PollingDeviceWatcher!
+[12/19 16:24:30.225557][info][63326][DeviceManager.cpp:25] Current found device(s): (1)
+[12/19 16:24:30.225559][info][63326][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:24:30.225560][info][63326][DeviceManager.cpp:488] Enable net device enumeration: true
+[12/19 16:24:31.228094][info][63326][DeviceManager.cpp:25] Current device(s) list: (1)
+[12/19 16:24:31.228108][info][63326][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:24:31.229040][info][63326][G330Device.cpp:660] UVCAutoRebootOnFault=true for device: Gemini 335L
+[12/19 16:24:31.229716][info][63326][DeviceBase.cpp:833] key: AppSlot,value:1
+[12/19 16:24:31.229721][info][63326][DeviceBase.cpp:833] key: HwType,value:L2
+[12/19 16:24:31.229721][info][63326][DeviceBase.cpp:833] key: HwVer,value:V1.1
+[12/19 16:24:31.229722][info][63326][DeviceBase.cpp:833] key: IspFwVer,value:20260620
+[12/19 16:24:31.229722][info][63326][DeviceBase.cpp:833] key: IspNeedVer,value:20250930
+[12/19 16:24:31.229722][info][63326][DeviceBase.cpp:833] key: PresetVer,value:3.0.7
+[12/19 16:24:31.387005][warning][63326][PropertyServer.cpp:55] [CP2AA630005M] Property not found to register callback, propertyId: 277
+[12/19 16:24:31.387295][warning][63326][PropertyConfigHandler.hpp:53] Unsupported property '223', skipping getting, return nullvalue
+[12/19 16:24:31.396065][warning][63326][PropertyConfigHandler.hpp:95] Exporting property '190' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:31.397681][warning][63326][PresetHandler.cpp:337] Exporting ROI property '1061' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:31.398144][warning][63326][PresetHandler.cpp:710] Exporting disparity search properties while stream is not active; the values may differ from what will be applied after streaming starts
+[12/19 16:24:31.428411][warning][63326][PropertyConfigHandler.hpp:95] Exporting property '189' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:31.429451][warning][63326][PropertyConfigHandler.hpp:53] Unsupported property '277', skipping getting, return nullvalue
+[12/19 16:24:31.429789][warning][63326][PresetHandler.cpp:337] Exporting ROI property '1060' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:31.429885][info][63326][DeviceManager.cpp:200] Device created successfully! Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M FW: 1.8.10
+[12/19 16:24:31.430068][info][63326][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:24:31.430095][info][63326][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:24:31.494648][info][63326][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:24:31.494652][info][63326][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:24:31.582074][info][63326][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:24:31.582080][info][63326][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:24:32.233369][info][63326][HostTimestampProvider.cpp:36] Update clock type to: realtime(0)
+[12/19 16:24:32.234146][info][63326][LinuxUsbPal.cpp:334] Create PollingDeviceWatcher!
+[12/19 16:24:32.234151][info][63326][DeviceManager.cpp:25] Current found device(s): (1)
+[12/19 16:24:32.234153][info][63326][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:24:32.234154][info][63326][DeviceManager.cpp:488] Enable net device enumeration: true
+[12/19 16:24:33.240552][info][63326][DeviceManager.cpp:25] Current device(s) list: (1)
+[12/19 16:24:33.240569][info][63326][DeviceManager.cpp:34] 	- Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M, Connection: USB3.2
+[12/19 16:24:33.241383][info][63326][G330Device.cpp:660] UVCAutoRebootOnFault=true for device: Gemini 335L
+[12/19 16:24:33.242511][info][63326][DeviceBase.cpp:833] key: AppSlot,value:1
+[12/19 16:24:33.242517][info][63326][DeviceBase.cpp:833] key: HwType,value:L2
+[12/19 16:24:33.242519][info][63326][DeviceBase.cpp:833] key: HwVer,value:V1.1
+[12/19 16:24:33.242521][info][63326][DeviceBase.cpp:833] key: IspFwVer,value:20260620
+[12/19 16:24:33.242522][info][63326][DeviceBase.cpp:833] key: IspNeedVer,value:20250930
+[12/19 16:24:33.242524][info][63326][DeviceBase.cpp:833] key: PresetVer,value:3.0.7
+[12/19 16:24:33.399710][warning][63326][PropertyServer.cpp:55] [CP2AA630005M] Property not found to register callback, propertyId: 277
+[12/19 16:24:33.400042][warning][63326][PropertyConfigHandler.hpp:53] Unsupported property '223', skipping getting, return nullvalue
+[12/19 16:24:33.409364][warning][63326][PropertyConfigHandler.hpp:95] Exporting property '190' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:33.410838][warning][63326][PresetHandler.cpp:337] Exporting ROI property '1061' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:33.411672][warning][63326][PresetHandler.cpp:710] Exporting disparity search properties while stream is not active; the values may differ from what will be applied after streaming starts
+[12/19 16:24:33.443570][warning][63326][PropertyConfigHandler.hpp:95] Exporting property '189' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:33.444838][warning][63326][PropertyConfigHandler.hpp:53] Unsupported property '277', skipping getting, return nullvalue
+[12/19 16:24:33.445098][warning][63326][PresetHandler.cpp:337] Exporting ROI property '1060' while stream is not active; the value may differ from what will be applied after streaming starts
+[12/19 16:24:33.445193][info][63326][DeviceManager.cpp:200] Device created successfully! Name: Gemini 335L, PID: 0x0804, SN/ID: CP2AA630005M FW: 1.8.10
+[12/19 16:24:33.445238][info][63326][Pipeline.cpp:54] [CP2AA630005M] Pipeline created with device: {name: Gemini 335L, sn: CP2AA630005M}, @0x55DDFD7C5AC0
+[12/19 16:24:33.445964][info][63326][Pipeline.cpp:228] [CP2AA630005M] Check and set config done!
+[12/19 16:24:33.446090][info][63326][Pipeline.cpp:266] [CP2AA630005M] Try to start streams!
+[12/19 16:24:33.446094][info][63326][VideoSensor.cpp:62] [CP2AA630005M] Try to start stream: {type: Color, format: RGB, width: 640, height: 480, fps: 30}
+[12/19 16:24:33.446100][info][63326][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STOPPED to STARTING@Color
+[12/19 16:24:33.446103][info][63326][VideoSensor.cpp:131] [CP2AA630005M] Start backend stream: {type: Color, format: YUYV, width: 640, height: 480, fps: 30}
+[12/19 16:24:33.446754][info][63326][Pipeline.cpp:293] [CP2AA630005M] Start streams done!
+[12/19 16:24:33.446754][info][63326][Pipeline.cpp:250] [CP2AA630005M] Pipeline start done!
+[12/19 16:24:33.947784][info][63559][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STARTING to STREAMING@Color
+[12/19 16:24:34.483983][info][63326][Pipeline.cpp:367] [CP2AA630005M] Try to stop pipeline!
+[12/19 16:24:34.483998][info][63326][Pipeline.cpp:343] [CP2AA630005M] Try to stop streams!
+[12/19 16:24:34.484016][info][63326][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STREAMING to STOPPING@Color
+[12/19 16:24:35.025193][info][63326][SensorBase.cpp:224] [CP2AA630005M] Stream state changed from STOPPING to STOPPED@Color
+[12/19 16:24:35.025301][info][63326][Pipeline.cpp:357] [CP2AA630005M] Sensor stream stopped, sensorType=Color
+[12/19 16:24:35.025302][info][63326][Pipeline.cpp:363] [CP2AA630005M] Stop streams done!
+[12/19 16:24:35.025621][info][63326][Pipeline.cpp:393] [CP2AA630005M] Stop pipeline done!
+[12/19 16:24:35.025651][info][63326][Pipeline.cpp:65] [CP2AA630005M] Pipeline destroyed! @0x55DDFD7C5AC0
+[12/19 16:24:35.025758][info][63326][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:24:35.025814][info][63326][SensorBase.cpp:61] [CP2AA630005M] SensorBase is destroyed
+[12/19 16:24:35.037569][info][63326][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:24:35.037573][info][63326][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done
+[12/19 16:24:35.167599][info][63326][ObLibuvcDevicePort.cpp:87] uvc_close done.
+[12/19 16:24:35.167605][info][63326][ObLibuvcDevicePort.cpp:88] ~ObLibuvcDevicePort done

@@ -681,3 +681,93 @@ class RewardClassifierProcessorStep(ProcessorStep):
         self, features: dict[PipelineFeatureType, dict[str, PolicyFeature]]
     ) -> dict[PipelineFeatureType, dict[str, PolicyFeature]]:
         return features
+
+
+@dataclass
+@ProcessorStepRegistry.register("yolo_reward_processor")
+class YoloRewardProcessorStep(ProcessorStep):
+    model_path: str = "box.pt"
+    image_key: str = "observation.images.top"  # 与你相机配置里的键名一致
+    target_class_id: int = 0                   # 目标类别 ID
+    conf_threshold: float = 0.6                # YOLO 检测置信度阈值
+    # 目标成功区域 ROI（归一化坐标 x1, y1, x2, y2，范围 0~1）
+    target_roi: tuple[float, float, float, float] = (104, 17, 134, 247)
+    success_reward: float = 1.0
+    terminate_on_success: bool = True
+    device: str = "cuda"
+
+    yolo_model: Any = None
+
+    def __post_init__(self):
+        from ultralytics import YOLO
+        self.yolo_model = YOLO(self.model_path)
+
+    def __call__(self, transition: EnvTransition) -> EnvTransition:
+        new_transition = transition.copy()
+        observation = new_transition.get(TransitionKey.OBSERVATION)
+        if observation is None or self.image_key not in observation:
+            return new_transition
+
+        img = observation[self.image_key]
+        # 1. 将 Tensor [C, H, W] (0~1 RGB) 转为 OpenCV [H, W, C] (0~255 BGR)
+        if isinstance(img, torch.Tensor):
+            img_np = img.detach().cpu().numpy()
+            if img_np.ndim == 4:
+                img_np = img_np[0]
+            img_np = np.transpose(img_np, (1, 2, 0))
+            if img_np.max() <= 1.0:
+                img_np = (img_np * 255.0).astype(np.uint8)
+            else:
+                img_np = img_np.astype(np.uint8)
+            img_bgr = img_np[..., ::-1].copy()
+        else:
+            img_bgr = img[..., ::-1].copy()
+
+        # 2. YOLO 推理
+        results = self.yolo_model.predict(
+            source=img_bgr,
+            conf=self.conf_threshold,
+            classes=[self.target_class_id],
+            device=self.device,
+            verbose=False,
+        )
+        print(len(results[0].boxes))
+        # 3. 判断目标物体中心点是否落入 target_roi 区域
+        is_success = False
+        if results and len(results[0].boxes) > 0:
+            x1_roi, y1_roi, x2_roi, y2_roi = self.target_roi
+            for box in results[0].boxes.xyxy.cpu().numpy():
+                cx = (box[0] + box[2]) / 2.0
+                cy = (box[1] + box[3]) / 2.0
+                if x1_roi <= cx <= x2_roi and y1_roi <= cy <= y2_roi:
+                    is_success = True
+                    break
+
+        # 4. 更新 reward 与 done
+        reward = new_transition.get(TransitionKey.REWARD, 0.0)
+        terminated = new_transition.get(TransitionKey.DONE, False)
+        if is_success:
+            reward = self.success_reward
+            if self.terminate_on_success:
+                terminated = True
+
+        new_transition[TransitionKey.REWARD] = reward
+        new_transition[TransitionKey.DONE] = terminated
+        return new_transition
+
+    def get_config(self) -> dict[str, Any]:
+        return {
+            "model_path": self.model_path,
+            "image_key": self.image_key,
+            "target_class_id": self.target_class_id,
+            "conf_threshold": self.conf_threshold,
+            "target_roi": self.target_roi,
+            "success_reward": self.success_reward,
+            "terminate_on_success": self.terminate_on_success,
+            "device": self.device,
+        }
+
+    def transform_features(
+        self, features: dict[PipelineFeatureType, dict[str, PolicyFeature]]
+    ) -> dict[PipelineFeatureType, dict[str, PolicyFeature]]:
+        return features

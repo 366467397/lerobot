@@ -8,6 +8,7 @@ import zmq  # 导入ZeroMQ
 from lerobot.cameras import CameraConfig, make_cameras_from_configs  # 导入LeRobot相机配置与工厂函数
 from lerobot.robots.config import RobotConfig  # 导入LeRobot机器人配置基类
 from lerobot.robots.robot import Robot  # 导入LeRobot机器人抽象基类
+from scipy.spatial.transform import Rotation as R
 
 STATE_KEYS = [  # 定义14维观测状态的键名（与数据集特征对齐）
     "left_ee_x.pos", "left_ee_y.pos", "left_ee_z.pos", "left_ee_rx.pos", "left_ee_ry.pos", "left_ee_rz.pos", "left_gripper.pos",  # 左臂末端位姿+夹爪
@@ -30,6 +31,10 @@ class DualPiperXEEConfig(RobotConfig):  # 定义双臂Piper X末端控制配置�
     execute_actions: bool = False #默认False：遥操与录制时只读不执行；推理时设为True
     depth_min_mm: float = 500.0   # 相机到机械臂最高运动/盒子顶面的最小距离
     depth_max_mm: float = 1200.0   # 相机到桌面底板的距离
+    # 自定义复位目标位姿：14维 [左臂6D位姿+左夹爪, 右臂6D位姿+右夹爪]
+    # 若为 None，则 reset_to_home() 不执行移动（或按你的需求设为具体坐标）
+    home_ee_pose: list[float] | None = field(default_factory=lambda:[0.24877925759081693, 0.007630995864518799, 0.21976718474453694, -1.8678599889175758, 1.8148900725291641, -0.6281324416197843, 0, 0.27406045324584466, -0.01775218641424011, 0.19125266064486146, -1.8353698827997877, 1.9620173306970998, -0.5182966207244433, 0])
+    reset_duration_s: float = 2.0
 
 
 class DualPiperXEE(Robot):  # 实现LeRobot标准Robot子类
@@ -173,9 +178,27 @@ class DualPiperXEE(Robot):  # 实现LeRobot标准Robot子类
         return clipped_action  # 返回实际下发的动作字典
 
     def reset_to_home(self) -> None:  # HIL-SERL回合结束时调用的复位方法
-        """供 HIL-SERL 回合结束复位调用"""  # 方法说明
-        self._pub.send_string(json.dumps({"reset": True}))  # 发送复位指令给桥接节点
-        time.sleep(2.2)  # 等待底层完成2秒平滑插值复位后再返回
+        with self._lock:  # 加锁读取
+            st = self._latest_state  # 获取最新状态快照
+        """一次性发送目标 Home 位姿给桥接节点，由桥接节点 200Hz Slerp 平滑插值"""
+        if self.config.home_ee_pose is None:
+            return
+        
+        target = [float(v) for v in self.config.home_ee_pose]
+        assert len(target) == 14, "home_ee_pose 必须是 14 维 [左6D+左夹爪, 右6D+右夹爪]"
+
+        if bool(st["is_intervention"]):
+            self._pub.send_string(json.dumps({"stop_teleop": True}))
+            time.sleep(0.1)
+
+        duration = float(self.config.reset_duration_s)
+        self._pub.send_string(json.dumps({
+            "reset_to_ee": target,
+            "duration": duration,
+        }))
+        # 等待桥接节点完成平滑插值
+        time.sleep(duration + 0.2)
+        time.sleep(5.0)
 
     def disconnect(self) -> None:  # 断开连接并清理资源
         self._stop_evt.set()  # 通知后台接收线程退出
