@@ -40,6 +40,7 @@ class DualUmaEE(Teleoperator):  # 实现LeRobot标准Teleoperator子类
         self._stop_evt = threading.Event()  # 线程停止事件
         self._seen_left_seq = None
         self._seen_right_seq = None
+        self._prev_uma_abs = None
 
     @property  # 属性装饰器
     def action_features(self) -> dict:  # 声明遥操输出的动作空间结构

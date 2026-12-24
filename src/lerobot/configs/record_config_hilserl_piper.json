@@ -28,6 +28,12 @@
       "type": "dual_uma_ee"
     },
     "processor": {
+      "image_preprocessing": {
+        "crop_params_dict": {
+          "observation.images.top": [0, 104, 280, 536]
+        },
+        "resize_size": [128, 128]
+      },
       "reset": {
         "control_time_s": 20.0,
         "terminate_on_success": true

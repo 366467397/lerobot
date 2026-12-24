@@ -570,7 +570,11 @@ class ReplayBuffer:
 
             # Fill the data for state keys
             for key in self.states:
-                frame_dict[key] = self.states[key][actual_idx].cpu()
+                val = self.states[key][actual_idx].cpu()
+                if val.ndim == 3 and val.shape[0] in (1, 3) and val.is_floating_point():
+                    if val.max() > 1.0:
+                        val = val.clamp(0, 255).to(torch.uint8)
+                frame_dict[key] = val
 
             # Fill action, reward, done
             frame_dict[ACTION] = self.actions[actual_idx].cpu()

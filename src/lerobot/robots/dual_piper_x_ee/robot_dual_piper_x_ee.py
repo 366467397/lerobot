@@ -162,9 +162,9 @@ class DualPiperXEE(Robot):  # 实现LeRobot标准Robot子类
         clipped_action = {}  # 存放限幅后的动作字典，供LeRobot记录真实执行动作
         for k in ACTION_KEYS:  # 按固定顺序遍历14个动作键
             val = float(action[k])  # 转为Python float
-            if k.endswith((".dx", ".dy", ".dz")):  # 如果是平移增量
+            if k.endswith(("_dx.pos", "_dy.pos", "_dz.pos")):  # 如果是平移增量
                 val = max(-self.config.max_delta_pos, min(self.config.max_delta_pos, val))  # 裁剪到±max_delta_pos
-            elif k.endswith((".drx", ".dry", ".drz")):  # 如果是旋转增量
+            elif k.endswith(("_drx.pos", "_dry.pos", "_drz.pos")):  # 如果是旋转增量
                 val = max(-self.config.max_delta_rot, min(self.config.max_delta_rot, val))  # 裁剪到±max_delta_rot
             elif k.endswith("gripper.pos"):  # 如果是夹爪指令
                 val = max(0.0, min(0.07, val))  # 裁剪到Piper X夹爪物理范围[0.0, 0.07]米
@@ -172,6 +172,7 @@ class DualPiperXEE(Robot):  # 实现LeRobot标准Robot子类
             clipped_action[k] = val  # 记录裁剪后的值
         # 仅当 execute_actions=True（模型推理/策略控制阶段）时，才通过 ZMQ 发送控制指令
         if self.config.execute_actions:
+            print(json.dumps({"action": vec, "reset": False}))
             self._pub.send_string(json.dumps({"action": vec, "reset": False}))  # 打包JSON并通过ZMQ发送给桥接节点
         else:
             print(json.dumps({"action": vec, "reset": False}))
@@ -198,7 +199,7 @@ class DualPiperXEE(Robot):  # 实现LeRobot标准Robot子类
         }))
         # 等待桥接节点完成平滑插值
         time.sleep(duration + 0.2)
-        time.sleep(5.0)
+        time.sleep(8.0)
 
     def disconnect(self) -> None:  # 断开连接并清理资源
         self._stop_evt.set()  # 通知后台接收线程退出
