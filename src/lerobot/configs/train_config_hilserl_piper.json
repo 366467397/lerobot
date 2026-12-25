@@ -41,7 +41,7 @@
         "resize_size": [128, 128]
       },
       "reset": {
-        "control_time_s": 120.0,
+        "control_time_s": 20.0,
         "terminate_on_success": true
       }
     }
@@ -58,10 +58,10 @@
     "online_steps": 100000,
     "online_buffer_capacity": 10000,
     "offline_buffer_capacity": 10000,
-    "online_step_before_learning": 200,
+    "online_step_before_learning": 0,
     "input_features": {
       "observation.state": { "type": "STATE", "shape": [14] },
-      "observation.images.top": { "type": "VISUAL", "shape": [3, 128, 128] }
+      "observation.images.top": { "type": "VISUAL", "shape": [3, 480, 640] }
     },
     "output_features": {
       "action": { "type": "ACTION", "shape": [14] }
@@ -98,7 +98,7 @@
       }
     },
     "policy_kwargs": {
-      "std_max": 1.0
+      "std_max": 0.1
     },
     "concurrency": { "actor": "processes", "learner": "processes" }
   },

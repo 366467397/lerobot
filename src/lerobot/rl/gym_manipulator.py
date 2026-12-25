@@ -286,13 +286,13 @@ def make_processors(
         )
     )
 
-    if cfg.processor.image_preprocessing is not None:
-        env_pipeline_steps.append(
-            ImageCropResizeProcessorStep(
-                crop_params_dict=cfg.processor.image_preprocessing.crop_params_dict,
-                resize_size=cfg.processor.image_preprocessing.resize_size,
-            )
-        )
+    # if cfg.processor.image_preprocessing is not None:
+    #     env_pipeline_steps.append(
+    #         ImageCropResizeProcessorStep(
+    #             crop_params_dict=cfg.processor.image_preprocessing.crop_params_dict,
+    #             resize_size=cfg.processor.image_preprocessing.resize_size,
+    #         )
+    #     )
 
     # Add time limit processor if reset config exists
     if cfg.processor.reset is not None:

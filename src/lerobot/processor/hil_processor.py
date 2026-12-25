@@ -486,19 +486,30 @@ class InterventionActionProcessorStep(ProcessorStep):
     use_gripper: bool = False
     terminate_on_success: bool = True
 
-    def __call__(self, transition: EnvTransition) -> EnvTransition:
-        """
-        Processes the transition to handle interventions.
+    def __post_init__(self):
+        self._mute_left = False
+        self._mute_right = False
+        self._kb_listener = None
+        try:
+            from pynput import keyboard
 
-        Args:
-            transition: The incoming environment transition.
+            def _on_press(key):
+                ch = getattr(key, "char", None)
+                if ch is None:
+                    return
+                ch = ch.lower()
+                if ch == "q":
+                    self._mute_left = not self._mute_left
+                    print(f"[Intervention] 左臂增量已{'置零(锁定)' if self._mute_left else '恢复'}")
+                elif ch == "w":
+                    self._mute_right = not self._mute_right
+                    print(f"[Intervention] 右臂增量已{'置零(锁定)' if self._mute_right else '恢复'}")
 
-        Returns:
-            The modified transition, potentially with an overridden action, updated
-            reward, and termination status.
-        """
-    use_gripper: bool = True
-    terminate_on_success: bool = True
+            self._kb_listener = keyboard.Listener(on_press=_on_press)
+            self._kb_listener.daemon = True
+            self._kb_listener.start()
+        except Exception as e:
+            print(f"[Intervention] 键盘监听未启动（若在无GUI/Wayland环境可能不可用）: {e}")
 
     def __call__(self, transition: EnvTransition) -> EnvTransition:
         action = transition.get(TransitionKey.ACTION)
@@ -536,6 +547,15 @@ class InterventionActionProcessorStep(ProcessorStep):
                 teleop_tensor = teleop_tensor.unsqueeze(0)
 
             new_transition[TransitionKey.ACTION] = teleop_tensor
+
+        # 2. 【新增】无论人工还是 Actor，按 q/w 将对应手臂的 6D 增量置零
+        if self._mute_left or self._mute_right:
+            final_action = new_transition[TransitionKey.ACTION].clone()
+            if self._mute_left:
+                final_action[..., 0:6] = 0.0   # 仅清零左臂 6D 增量；若连夹爪也置零改为 0:7
+            if self._mute_right:
+                final_action[..., 7:13] = 0.0  # 仅清零右臂 6D 增量；若连夹爪也置零改为 7:14
+            new_transition[TransitionKey.ACTION] = final_action
 
         new_transition[TransitionKey.DONE] = bool(terminate_episode) or (
             self.terminate_on_success and success
